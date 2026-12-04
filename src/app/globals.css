@@ -1,47 +1,8 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-lightitalic.woff2") format("woff2");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-semibolditalic.woff2") format("woff2");
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-
 @theme {
-  --font-sans: "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+  /* Futura PT from the Adobe Fonts kit (layout.tsx); the device's own Futura if the kit can't load. */
+  --font-sans: "futura-pt", Futura, ui-sans-serif, system-ui, sans-serif;
 
   --color-background: #f4f4f4;
   --color-foreground: #0a0a0a;
@@ -53,11 +14,43 @@
   --color-card-placeholder: #1a1a1a;
   --color-button-fill: #ebebeb;
 
+  /* Heaviest weight on the site is semi bold (600). */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+
   --spacing-section: clamp(3.5rem, 8vw, 6rem);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+b,
+strong {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keyboard focus: a visible ring in the section's own foreground color. */
+:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 body {

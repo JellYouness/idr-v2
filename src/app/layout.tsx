@@ -15,15 +15,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  preload("/fonts/sf-pro-display-regular.woff2", {
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  });
   preload("/videos/port-poster.webp", { as: "image", fetchPriority: "high" });
 
   return (
     <html lang="en">
+      <head>
+        {/* Adobe Fonts web project with Futura PT (licensed through Adobe). */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://use.typekit.net/ltp5pec.css" />
+      </head>
       <body className="min-h-dvh font-sans antialiased">
         <SectionSideNav />
         {children}

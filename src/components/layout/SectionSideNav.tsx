@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 const NAV_ITEMS = [
   { id: "top", slug: "TOP", surface: "dark" as const },
   { id: "about", slug: "ABOUT", surface: "light" as const },
-  { id: "resume", slug: "RESUME", surface: "dark" as const },
+  { id: "services", slug: "SERVICES", surface: "dark" as const },
   { id: "work", slug: "WORK", surface: "light" as const },
-  { id: "contact", slug: "CONTACT", surface: "dark" as const },
+  { id: "resume", slug: "RESUME", surface: "dark" as const },
+  { id: "contact", slug: "CONTACT", surface: "light" as const },
 ] as const;
 
 type NavSectionId = (typeof NAV_ITEMS)[number]["id"];

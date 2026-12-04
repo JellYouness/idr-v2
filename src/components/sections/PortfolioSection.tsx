@@ -38,7 +38,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
               className="flex flex-col bg-surface p-6 shadow-none"
             >
               <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-xl font-bold text-foreground">
+                <h3 className="text-xl font-semibold text-foreground">
                   {card.title}
                 </h3>
                 <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-light">
@@ -67,12 +67,10 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             {site.portfolioCta.label}
           </a>
           <a
-            href={site.resumeCta.href}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#contact"
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-foreground bg-foreground px-10 py-4 text-center text-sm font-medium text-white transition-colors hover:bg-foreground/85"
           >
-            {site.resumeCta.label}
+            Start a project
           </a>
         </div>
       </Container>

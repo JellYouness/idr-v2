@@ -24,7 +24,7 @@ export function IntroSection({ intro }: IntroSectionProps) {
     <Section id="about" ariaLabelledby="intro-headline" tone="light">
       <Container>
         <div className="grid grid-cols-1 items-center gap-3 sm:gap-4 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-          <div className="relative z-10 flex justify-center lg:col-start-1 lg:row-start-1 lg:justify-start">
+          <div className="relative z-10 hidden lg:col-start-1 lg:row-start-1 lg:flex lg:justify-start">
             <Image
               src="/images/Hello.png"
               alt={intro.greeting}
@@ -38,7 +38,7 @@ export function IntroSection({ intro }: IntroSectionProps) {
 
           <h2
             id="intro-headline"
-            className="max-lg:text-center text-balance text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:row-start-2"
+            className="max-lg:text-center text-balance text-3xl font-semibold text-foreground sm:text-4xl lg:col-start-1 lg:row-start-2"
           >
             {intro.headline}
           </h2>
@@ -62,7 +62,7 @@ export function IntroSection({ intro }: IntroSectionProps) {
                 {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from mobilePortraitProps */}
                 <img
                   {...mobilePortraitProps}
-                  className="object-cover object-[center_60%] lg:object-contain lg:object-bottom"
+                  className="object-cover object-bottom max-lg:-translate-y-[18px] lg:object-contain lg:object-bottom"
                 />
               </picture>
             </div>

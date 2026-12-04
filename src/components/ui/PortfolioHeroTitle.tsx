@@ -7,7 +7,7 @@ export function PortfolioHeroTitle({ id }: { id?: string }) {
     <h2
       id={id}
       aria-label="Portfolio"
-      className="portfolio-title-grain flex flex-wrap items-end justify-center gap-0 text-[clamp(3.5rem,14vw,10.5rem)] font-bold leading-[0.85] tracking-tight text-foreground"
+      className="portfolio-title-grain flex flex-wrap items-end justify-center gap-0 text-[clamp(3.5rem,14vw,10.5rem)] font-semibold leading-[0.85] tracking-tight text-foreground"
     >
       {WORD.split("").map((char, index) => {
         if (char === "o" && index === ELONGATED_O_INDEX) {

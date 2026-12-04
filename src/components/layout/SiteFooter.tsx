@@ -32,11 +32,14 @@ export function SiteFooter({ site }: SiteFooterProps) {
             <a className="text-muted underline-offset-4 hover:underline" href="#about">
               About
             </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#resume">
-              Resume
+            <a className="text-muted underline-offset-4 hover:underline" href="#services">
+              Services
             </a>
             <a className="text-muted underline-offset-4 hover:underline" href="#work">
               Work
+            </a>
+            <a className="text-muted underline-offset-4 hover:underline" href="#resume">
+              Resume
             </a>
             <a className="text-muted underline-offset-4 hover:underline" href="#contact">
               Contact
@@ -46,6 +49,14 @@ export function SiteFooter({ site }: SiteFooterProps) {
               href={`mailto:${site.email}`}
             >
               Email
+            </a>
+            <a
+              className="text-muted underline-offset-4 hover:underline"
+              href={site.linkedinHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
             </a>
           </nav>
         </div>
