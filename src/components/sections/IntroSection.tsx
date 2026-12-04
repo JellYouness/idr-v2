@@ -38,7 +38,7 @@ export function IntroSection({ intro }: IntroSectionProps) {
 
           <h2
             id="intro-headline"
-            className="max-lg:text-center text-balance text-3xl font-bold text-foreground sm:text-4xl lg:col-start-1 lg:row-start-2"
+            className="max-lg:text-center text-balance text-3xl font-semibold text-foreground sm:text-4xl lg:col-start-1 lg:row-start-2"
           >
             {intro.headline}
           </h2>

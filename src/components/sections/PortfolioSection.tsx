@@ -38,7 +38,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
               className="flex flex-col bg-surface p-6 shadow-none"
             >
               <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-xl font-bold text-foreground">
+                <h3 className="text-xl font-semibold text-foreground">
                   {card.title}
                 </h3>
                 <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-light">

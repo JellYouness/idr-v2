@@ -14,11 +14,21 @@
   --color-card-placeholder: #1a1a1a;
   --color-button-fill: #ebebeb;
 
+  /* Heaviest weight on the site is semi bold (600). */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+
   --spacing-section: clamp(3.5rem, 8vw, 6rem);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+b,
+strong {
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {

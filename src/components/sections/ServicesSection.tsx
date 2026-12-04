@@ -16,7 +16,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
           <div className="lg:sticky lg:top-24 lg:self-start">
             <h2
               id="services-title"
-              className="text-balance text-5xl font-bold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
+              className="text-balance text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
             >
               {services.title}
             </h2>

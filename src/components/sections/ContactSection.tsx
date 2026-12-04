@@ -114,7 +114,7 @@ export function ContactSection({ site }: ContactSectionProps) {
                 className={`block ${sectionTitleImageClassName}`}
               />
             </h2>
-            <p className="text-balance text-3xl font-bold text-foreground sm:text-4xl">
+            <p className="text-balance text-3xl font-semibold text-foreground sm:text-4xl">
               Got footage that needs editing?
             </p>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
