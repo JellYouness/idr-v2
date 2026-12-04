@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  /* Futura where the device has it (iPhone, Mac); Jost, a free Futura-style face, everywhere else. */
-  --font-sans: Futura, "Futura PT", var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  /* Futura PT from the Adobe Fonts kit (layout.tsx); the device's own Futura if the kit can't load. */
+  --font-sans: "futura-pt", Futura, ui-sans-serif, system-ui, sans-serif;
 
   --color-background: #f4f4f4;
   --color-foreground: #0a0a0a;

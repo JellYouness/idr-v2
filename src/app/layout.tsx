@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
-import { Jost } from "next/font/google";
 import { preload } from "react-dom";
 import "./globals.css";
 import { siteMeta } from "@/lib/portfolio-content";
 import { SectionSideNav } from "@/components/layout/SectionSideNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-
-const jost = Jost({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-jost",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: `${siteMeta.name} — ${siteMeta.roleLine}`,
@@ -26,7 +18,12 @@ export default function RootLayout({
   preload("/videos/port-poster.webp", { as: "image", fetchPriority: "high" });
 
   return (
-    <html lang="en" className={jost.variable}>
+    <html lang="en">
+      <head>
+        {/* Adobe Fonts web project with Futura PT (licensed through Adobe). */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://use.typekit.net/ltp5pec.css" />
+      </head>
       <body className="min-h-dvh font-sans antialiased">
         <SectionSideNav />
         {children}
