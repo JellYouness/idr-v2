@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
@@ -19,6 +20,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
       <Container>
         <h2
           id="work-title"
+          data-reveal
           className="relative m-0 mb-10 p-0 font-[inherit] font-normal leading-none"
         >
           <Image
@@ -32,9 +34,11 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
         </h2>
 
         <div className="grid gap-8 md:grid-cols-3">
-          {content.cards.map((card) => (
+          {content.cards.map((card, index) => (
             <article
               key={card.title}
+              data-reveal
+              style={{ "--delay": `${index * 120}ms` } as CSSProperties}
               className="flex flex-col bg-surface p-6 shadow-none"
             >
               <div className="flex items-baseline justify-between gap-4">

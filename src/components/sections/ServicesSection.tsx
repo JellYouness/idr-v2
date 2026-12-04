@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SkillIcon } from "@/components/ui/SkillIcon";
@@ -16,11 +17,12 @@ export function ServicesSection({ services }: ServicesSectionProps) {
           <div className="lg:sticky lg:top-24 lg:self-start">
             <h2
               id="services-title"
+              data-reveal
               className="text-balance text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
             >
               {services.title}
             </h2>
-            <p className="mt-6 max-w-sm text-lg leading-relaxed text-muted">
+            <p data-reveal style={{ "--delay": "120ms" } as CSSProperties} className="mt-6 max-w-sm text-lg leading-relaxed text-muted">
               {services.intro}
             </p>
             <a
@@ -38,6 +40,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
             {services.items.map((service) => (
               <li
                 key={service.title}
+                data-reveal
                 className="flex flex-col gap-3 border-b border-foreground/15 py-8"
               >
                 <h3 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">

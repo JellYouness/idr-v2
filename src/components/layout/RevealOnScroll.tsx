@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 
 /**
- * Section titles marked `data-wipe` are revealed with a left-to-right wipe
- * the first time they scroll into view. Titles already on screen at load,
- * or any title when this script never runs, simply stay visible.
+ * Elements marked `data-reveal` fade up the first time they scroll into
+ * view. Anything already on screen at load, or everything when this script
+ * never runs, simply stays visible.
  */
 export function RevealOnScroll() {
   useEffect(() => {
-    const titles = Array.from(document.querySelectorAll<HTMLElement>("[data-wipe]"));
+    const titles = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!("IntersectionObserver" in window) || titles.length === 0) return;
 
     const observer = new IntersectionObserver(

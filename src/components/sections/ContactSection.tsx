@@ -103,6 +103,7 @@ export function ContactSection({ site }: ContactSectionProps) {
           <div>
             <h2
               id="contact-title"
+              data-reveal
               className="relative m-0 mb-4 p-0 font-[inherit] font-normal leading-none"
             >
               <Image
@@ -111,7 +112,7 @@ export function ContactSection({ site }: ContactSectionProps) {
                 width={640}
                 height={128}
                 sizes="(min-width: 1024px) 40vw, 90vw"
-              className={`block ${sectionTitleImageClassName}`}
+                className={`block ${sectionTitleImageClassName}`}
               />
             </h2>
             <p className="text-balance text-3xl font-semibold text-foreground sm:text-4xl">
