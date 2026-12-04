@@ -3,7 +3,8 @@ export type SkillToolId =
   | "premiere"
   | "photoshop"
   | "illustrator"
-  | "blender";
+  | "blender"
+  | "davinci";
 
 export interface SkillItem {
   id: SkillToolId;
@@ -42,6 +43,24 @@ export interface GalleryItem {
   caption?: string;
 }
 
+export interface ServiceItem {
+  title: string;
+  /** Where the video runs / what it is for, in the client's words */
+  description: string;
+  tools: SkillToolId[];
+}
+
+export interface ServicesContent {
+  title: string;
+  intro: string;
+  items: ServiceItem[];
+}
+
+export interface LanguageItem {
+  name: string;
+  level: string;
+}
+
 export interface SiteMeta {
   name: string;
   roleLine: string;
@@ -51,6 +70,7 @@ export interface SiteMeta {
   phoneDisplay: string;
   phoneHref: string;
   location: string;
+  linkedinHref: string;
   portfolioCta: {
     label: string;
     href: string;
@@ -82,7 +102,9 @@ export interface ResumeContent {
   skillsTitle: string;
   educationTitle: string;
   experienceTitle: string;
+  languagesTitle: string;
   skills: SkillItem[];
+  languages: LanguageItem[];
   education: EducationItem[];
   experience: ExperienceItem[];
 }

@@ -4,35 +4,38 @@ import type {
   IntroContent,
   PortfolioSectionContent,
   ResumeContent,
+  ServicesContent,
   SiteMeta,
   SkillToolId,
 } from "./types";
 import { emailConfig } from "@/config/email";
 
 export const toolLabels: Record<SkillToolId, string> = {
-  "after-effects": "After Effect",
+  "after-effects": "After Effects",
   premiere: "Premiere Pro",
   photoshop: "Photoshop",
   illustrator: "Illustrator",
   blender: "Blender",
+  davinci: "DaVinci Resolve",
 };
 
 export const siteMeta: SiteMeta = {
   name: "Idrissi Oussama",
-  roleLine: "Video editor  /  Motion designer  /  3D Artiste",
+  roleLine: "Video editor  /  Motion designer  /  3D artist",
   eyebrow: "Creative Presentation",
   description:
-    "Portfolio of Idrissi Oussama — video editing, motion design, and 3D for luxury brands and high-profile clients.",
+    "Idrissi Oussama, video editor, motion designer and 3D artist in Casablanca. UGC ads, YouTube and podcast edits, motion graphics and 3D product animations for brands and creators. 100+ projects since 2020.",
   email: emailConfig.contactEmail,
   phoneDisplay: "+212 6 1540 2961",
   phoneHref: "+212615402961",
   location: "Casablanca, Morocco",
+  linkedinHref: "https://www.linkedin.com/in/idrissioussama/",
   portfolioCta: {
-    label: "View complete Portfolio",
+    label: "See the full portfolio",
     href: "https://drive.google.com/drive/folders/18dCDlna3bkQkzQabJgRfvDms6A3ofVzQ?usp=drive_link",
   },
   resumeCta: {
-    label: "View Resume",
+    label: "Download my CV",
     href: "/resume/idrissi-oussama-cv-en.pdf",
   },
 };
@@ -40,10 +43,10 @@ export const siteMeta: SiteMeta = {
 export const heroContent: HeroContent = {
   greeting: "Hello!",
   headline: "I'm Idrissi Oussama",
-  title: "Experienced Video Editor and Motion Designer",
+  title: "I turn raw footage into UGC ads, YouTube videos and 3D product animations.",
   paragraphs: [
-    "With 5+ years of experience in video editing and motion design, I blend technical precision with creative storytelling to bring compelling visual narratives to life. My work resonates with luxury brands and high-profile clients, transforming ideas into visual masterpieces.",
-    "Driven by passion and curiosity, I specialize in cinematic editing, dynamic motion graphics, and polished visual effects. Through this portfolio, I showcase my ability to elevate content and deliver standout visuals in today's competitive media landscape.",
+    "I have edited video for brands, agencies and content creators since 2020, more than 100 projects so far. I take each video from rough cut to color grading and sound design, so one person handles your whole edit.",
+    "Today I create UGC videos and 3D product animations in Blender for Prince Fragrance, the perfume brand of Sahmi Goods. For CineSahara I edited 10-minute video podcasts and one-minute animated videos for Reels, TikTok and Shorts. I work in Arabic, French and English, on-site in Casablanca or remotely.",
   ],
 };
 
@@ -54,55 +57,98 @@ export const introContent: IntroContent = {
   portraitAlt: "Portrait of Idrissi Oussama",
 };
 
+export const servicesContent: ServicesContent = {
+  title: "What I make",
+  intro: "Four kinds of video, each edited from raw footage to a finished file ready to post.",
+  items: [
+    {
+      title: "UGC ads and short-form",
+      description:
+        "Vertical ads, Reels and TikToks cut from raw phone footage, with color and sound finished for Instagram, TikTok and Facebook.",
+      tools: ["premiere", "after-effects"],
+    },
+    {
+      title: "YouTube and podcast editing",
+      description:
+        "Short and long-form YouTube videos and video podcasts, with animated graphics that keep a 10-minute episode moving.",
+      tools: ["premiere", "davinci"],
+    },
+    {
+      title: "3D product animation",
+      description:
+        "Products modeled, lit and animated in Blender, like the fragrance animations I make for Prince Fragrance.",
+      tools: ["blender"],
+    },
+    {
+      title: "Motion graphics",
+      description:
+        "Animated brand stories, titles and one-minute explainers in After Effects for social media.",
+      tools: ["after-effects", "illustrator"],
+    },
+  ],
+};
+
 export const resumeContent: ResumeContent = {
   sectionTitle: "Resume!",
   titleOutline: "Resume.",
-  skillsTitle: "Skills",
+  skillsTitle: "Tools",
   educationTitle: "Education",
-  experienceTitle: "Experiences",
+  experienceTitle: "Experience",
+  languagesTitle: "Languages",
   skills: [
     { id: "after-effects", label: "Adobe After Effects" },
     { id: "premiere", label: "Adobe Premiere Pro" },
+    { id: "davinci", label: "DaVinci Resolve" },
+    { id: "blender", label: "Blender" },
     { id: "photoshop", label: "Adobe Photoshop" },
     { id: "illustrator", label: "Adobe Illustrator" },
-    { id: "blender", label: "Blender" },
+  ],
+  languages: [
+    { name: "Arabic", level: "Native" },
+    { name: "French", level: "Fluent" },
+    { name: "English", level: "Fluent" },
   ],
   education: [
+    {
+      title: "Master's Degree in Chemistry",
+      institution: "Ben M'Sik Faculty of Sciences",
+      location: "Casablanca",
+      dateRange: "2021 - 2025",
+    },
+    {
+      title: "Diploma in Industrial Maintenance",
+      institution: "Specialized Institute of Applied Technology",
+      dateRange: "2018 - 2020",
+    },
     {
       title: "Baccalaureate",
       institution: "Mouatamid Ibn Abbad High School",
       dateRange: "2017 - 2018",
     },
-    {
-      title: "Master in Chemistry",
-      institution: "Faculty of Sciences Ben M'sik",
-      location: "Casablanca",
-      dateRange: "2021 - 2026",
-    },
   ],
   experience: [
     {
-      title: "Freelance Video Editor & Motion Designer",
-      subtitle: "Self-employed | 2020–Present",
+      title: "Video Editor & Motion Designer",
+      subtitle: "Sahmi Goods | August 2025 - Present",
       description: [
-        "Completed over 100 high-quality video projects for brands, agencies, and influencers.",
-        "Collaborated with marketing teams to develop visual strategies that increased engagement by 40%.",
+        "Create UGC videos and 3D product animations in Blender for Prince Fragrance, Sahmi Goods' fragrance brand.",
+        "Produce motion graphics and animated brand stories for Instagram, TikTok and Facebook.",
       ],
     },
     {
-      title: "Prince Fragrance",
-      subtitle: "Video Editor & Motion Designer | August 2025 - Present",
+      title: "Motion Designer",
+      subtitle: "CineSahara | August 2025 - February 2026",
       description: [
-        "Creation of user-generated content (UGC) videos, 3D animations, and animated graphics to enhance brand storytelling.",
-        "Development of content that has increased customer engagement and interaction across platforms.",
+        "Edited and animated video podcasts of about 10 minutes for YouTube.",
+        "Created one-minute animated videos for Reels, TikTok and Shorts.",
       ],
     },
     {
-      title: "CineSahara",
-      subtitle: "Video Editor & Motion Designer | November 2025 - February 2026",
+      title: "Video Editor & Motion Designer",
+      subtitle: "Freelance | 2020 - Present",
       description: [
-        "Production of 10-minute videos transforming audio into animated graphics and podcast videos to capture audience attention.",
-        "Design of 1-minute animated graphics videos for social media, strengthening brand presence and building viewer loyalty.",
+        "Delivered over 100 video projects for brands, agencies and content creators.",
+        "Contributed to visual strategies that increased engagement by 40%.",
       ],
     },
   ],
@@ -111,19 +157,19 @@ export const resumeContent: ResumeContent = {
 export const portfolioSectionContent: PortfolioSectionContent = {
   cards: [
     {
-      title: "3D Video",
+      title: "3D product animation",
       toolId: "blender",
       videoSrc: "/videos/3d.mp4",
       posterSrc: "/videos/posters/3d.webp",
     },
     {
-      title: "Motion graphic",
+      title: "Motion graphics",
       toolId: "after-effects",
       videoSrc: "/videos/Motion%20graphic.mp4",
       posterSrc: "/videos/posters/motion-graphic.webp",
     },
     {
-      title: "UGC Video",
+      title: "UGC ad",
       toolId: "after-effects",
       videoSrc: "/videos/ugc_1.mp4",
       posterSrc: "/videos/posters/ugc_1.webp",

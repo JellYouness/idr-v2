@@ -1,47 +1,8 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-lightitalic.woff2") format("woff2");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-semibolditalic.woff2") format("woff2");
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-
 @theme {
-  --font-sans: "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+  /* Futura where the device has it (iPhone, Mac); Jost, a free Futura-style face, everywhere else. */
+  --font-sans: Futura, "Futura PT", var(--font-jost), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: #f4f4f4;
   --color-foreground: #0a0a0a;
@@ -58,6 +19,28 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keyboard focus: a visible ring in the section's own foreground color. */
+:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 body {

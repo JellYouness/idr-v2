@@ -80,6 +80,20 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
                 ))}
               </ul>
             </div>
+
+            <div>
+              <h3 className="mb-8 text-xl font-bold text-foreground">
+                {resume.languagesTitle}
+              </h3>
+              <dl className="grid w-fit grid-cols-[auto_auto] gap-x-10 gap-y-3 text-base">
+                {resume.languages.map((language) => (
+                  <div key={language.name} className="contents">
+                    <dt className="font-medium text-foreground">{language.name}</dt>
+                    <dd className="text-muted">{language.level}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
           <div>
@@ -113,7 +127,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
             rel="noopener noreferrer"
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-white bg-transparent px-10 py-4 text-center text-sm font-medium text-white transition-colors hover:bg-white/10"
           >
-            View full resume
+            Download my CV
           </a>
         </div>
       </Container>

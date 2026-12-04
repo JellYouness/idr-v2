@@ -8,8 +8,6 @@ type LandingSectionProps = {
 };
 
 export function LandingSection({ site }: LandingSectionProps) {
-  const contactLine = `${site.email} | ${site.phoneDisplay} | ${site.location}`;
-
   return (
     <section
       id="top"
@@ -40,8 +38,27 @@ export function LandingSection({ site }: LandingSectionProps) {
             <div className="flex flex-col gap-3 text-sm font-medium text-foreground md:flex-row md:items-start md:justify-between md:gap-6 md:text-base">
               <p className="md:max-w-[50%]">{site.roleLine}</p>
               <p className="text-balance md:max-w-[50%] md:text-right">
-                {contactLine}
+                {[site.email, site.phoneDisplay, site.location].map((part, i) => (
+                  <span key={part} className="whitespace-nowrap">
+                    {i > 0 ? " | " : ""}
+                    {part}{" "}
+                  </span>
+                ))}
               </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
+              <a
+                href="#contact"
+                className="inline-flex items-center justify-center bg-foreground px-6 py-3 text-sm font-medium uppercase tracking-[0.12em] text-background transition-colors hover:bg-foreground/85"
+              >
+                Start a project
+              </a>
+              <a
+                href="#work"
+                className="inline-flex items-center justify-center border border-foreground/40 px-6 py-3 text-sm font-medium uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground hover:bg-foreground/10"
+              >
+                See my work
+              </a>
             </div>
             <div className="mt-6 md:mt-10">
               <HeroTitleVideo
