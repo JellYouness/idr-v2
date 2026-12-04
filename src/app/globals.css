@@ -39,7 +39,7 @@ strong {
 
 /* ---------- Motion ----------
    One language borrowed from editing: things arrive like a cut on a timeline.
-   Landing plays once on load; section titles wipe in once when reached. */
+   Landing plays once on load; titles and blocks fade up once when reached. */
 @keyframes wipe-in {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -70,12 +70,14 @@ strong {
   animation-delay: var(--delay, 0ms);
 }
 
-[data-wipe].is-waiting {
-  clip-path: inset(0 100% 0 0);
+[data-reveal].is-waiting {
+  opacity: 0;
+  transform: translateY(28px);
 }
 
-[data-wipe].is-revealed {
-  animation: wipe-in 900ms cubic-bezier(0.77, 0, 0.18, 1) both;
+[data-reveal].is-revealed {
+  animation: rise-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--delay, 0ms);
 }
 
 .status-in {
@@ -93,12 +95,11 @@ strong {
     animation: fade-in 300ms ease-out both;
   }
 
-  [data-wipe].is-waiting {
-    clip-path: none;
-    opacity: 0;
+  [data-reveal].is-waiting {
+    transform: none;
   }
 
-  [data-wipe].is-revealed {
+  [data-reveal].is-revealed {
     animation: fade-in 300ms ease-out both;
   }
 

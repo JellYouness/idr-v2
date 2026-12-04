@@ -25,6 +25,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
           </p> */}
           <h2
             id="resume-title"
+            data-reveal
             className="relative m-0 p-0 font-[inherit] font-normal leading-none"
           >
             <Image
@@ -40,7 +41,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
 
         <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-14">
-            <div>
+            <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
                 {resume.educationTitle}
               </h3>
@@ -67,7 +68,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
               </ul>
             </div>
 
-            <div>
+            <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
                 {resume.skillsTitle}
               </h3>
@@ -81,7 +82,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
               </ul>
             </div>
 
-            <div>
+            <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
                 {resume.languagesTitle}
               </h3>
@@ -96,7 +97,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
             </div>
           </div>
 
-          <div>
+          <div data-reveal>
             <h3 className="mb-8 text-xl font-semibold text-foreground">
               {resume.experienceTitle}
             </h3>

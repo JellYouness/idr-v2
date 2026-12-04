@@ -1,11 +1,9 @@
 "use client";
 
 import emailjs from "@emailjs/browser";
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import { emailJsConfig, buildEmailJsTemplateParams, emailJsTemplateFields } from "@/config/email";
 import type { SiteMeta } from "@/lib/types";
 
@@ -103,20 +101,11 @@ export function ContactSection({ site }: ContactSectionProps) {
           <div>
             <h2
               id="contact-title"
-              className="relative m-0 mb-4 p-0 font-[inherit] font-normal leading-none"
+              data-reveal
+              className="text-balance text-3xl font-semibold text-foreground sm:text-4xl"
             >
-              <Image
-                src="/images/contact.png"
-                alt="Contact"
-                width={640}
-                height={128}
-                sizes="(min-width: 1024px) 40vw, 90vw"
-              className={`block ${sectionTitleImageClassName}`}
-              />
-            </h2>
-            <p className="text-balance text-3xl font-semibold text-foreground sm:text-4xl">
               Got footage that needs editing?
-            </p>
+            </h2>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
               Tell me what the video is for, where it will be posted and when
               you need it. I’ll reply by email with how I would edit it.
