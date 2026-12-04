@@ -111,7 +111,6 @@ export function ContactSection({ site }: ContactSectionProps) {
                 width={640}
                 height={128}
                 sizes="(min-width: 1024px) 40vw, 90vw"
-                data-wipe
               className={`block ${sectionTitleImageClassName}`}
               />
             </h2>

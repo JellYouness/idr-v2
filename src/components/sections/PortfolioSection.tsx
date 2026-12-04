@@ -27,7 +27,6 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             width={1600}
             height={320}
             sizes="100vw"
-            data-wipe
               className={`block ${sectionTitleImageClassName}`}
           />
         </h2>
