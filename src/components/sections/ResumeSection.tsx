@@ -33,6 +33,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
               width={640}
               height={128}
               sizes="(min-width: 1024px) 50vw, 100vw"
+              data-wipe
               className={`block brightness-0 invert ${sectionTitleImageClassName}`}
             />
           </h2>
