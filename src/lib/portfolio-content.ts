@@ -46,7 +46,7 @@ export const heroContent: HeroContent = {
   title: "I turn raw footage into UGC ads, YouTube videos and 3D product animations.",
   paragraphs: [
     "I have edited video for brands, agencies and content creators since 2020, more than 100 projects so far. I take each video from rough cut to color grading and sound design, so one person handles your whole edit.",
-    "Today I create UGC videos and 3D product animations in Blender for Prince Fragrance, the perfume brand of Sahmi Goods. For CineSahara I edited 10-minute video podcasts and one-minute animated videos for Reels, TikTok and Shorts. I work in Arabic, French and English, on-site in Casablanca or remotely.",
+    "Today I create UGC videos and 3D product animations in Blender for Prince Fragrance, the perfume brand of Sahmi Goods. For CineSahara I turned voice-overs into motion graphics for long-form YouTube videos, edited subtitled podcasts of up to 17 minutes, and made one-minute animated videos for Reels, TikTok and Shorts. I work in Arabic, French and English, on-site in Casablanca or remotely.",
   ],
 };
 
@@ -70,7 +70,7 @@ export const servicesContent: ServicesContent = {
     {
       title: "YouTube and podcast editing",
       description:
-        "Short and long-form YouTube videos and video podcasts, with animated graphics that keep a 10-minute episode moving.",
+        "Short and long-form YouTube videos and video podcasts, with animated graphics and subtitles that keep a 17-minute episode moving.",
       tools: ["premiere", "davinci"],
     },
     {
@@ -139,7 +139,8 @@ export const resumeContent: ResumeContent = {
       title: "Motion Designer",
       subtitle: "CineSahara | August 2025 - February 2026",
       description: [
-        "Edited and animated video podcasts of about 10 minutes for YouTube.",
+        "Edited long-form YouTube videos built on voice-over, turning the narration into motion graphics.",
+        "Edited video podcasts of up to 17 minutes and added subtitles.",
         "Created one-minute animated videos for Reels, TikTok and Shorts.",
       ],
     },
