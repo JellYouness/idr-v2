@@ -126,7 +126,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
             href={resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-white bg-transparent px-10 py-4 text-center text-sm font-medium text-white transition-colors hover:bg-white/10"
+            className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-white bg-transparent px-10 py-4 text-center text-sm font-medium text-white transition-colors duration-300 ease-out hover:bg-white hover:text-black focus-visible:bg-white focus-visible:text-black"
           >
             Download my CV
           </a>
