@@ -50,6 +50,7 @@ export const heroContent: HeroContent = {
 export const introContent: IntroContent = {
   ...heroContent,
   portraitSrc: "/images/hero.png",
+  portraitMobileSrc: "/images/hero-mobile.webp",
   portraitAlt: "Portrait of Idrissi Oussama",
 };
 
