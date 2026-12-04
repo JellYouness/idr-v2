@@ -95,7 +95,7 @@ export function SectionSideNav() {
           key={activeId}
           href={`#${item.id}`}
           className={[
-            "pointer-events-auto inline-flex origin-center rotate-90 items-baseline gap-0 whitespace-nowrap py-2 text-[11px] font-semibold leading-none tracking-[0.14em] transition-colors duration-300 sm:text-xs",
+            "nav-swap pointer-events-auto inline-flex origin-center rotate-90 items-baseline gap-0 whitespace-nowrap py-2 text-[11px] font-semibold leading-none tracking-[0.14em] transition-colors duration-300 sm:text-xs",
             linkTone,
           ].join(" ")}
           aria-current="location"

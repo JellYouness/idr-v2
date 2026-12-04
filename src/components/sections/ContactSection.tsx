@@ -111,7 +111,8 @@ export function ContactSection({ site }: ContactSectionProps) {
                 width={640}
                 height={128}
                 sizes="(min-width: 1024px) 40vw, 90vw"
-                className={`block ${sectionTitleImageClassName}`}
+                data-wipe
+              className={`block ${sectionTitleImageClassName}`}
               />
             </h2>
             <p className="text-balance text-3xl font-semibold text-foreground sm:text-4xl">
@@ -157,7 +158,7 @@ export function ContactSection({ site }: ContactSectionProps) {
               role="status"
               aria-live="polite"
               className={[
-                "rounded border border-foreground/20 bg-surface px-4 py-3 text-sm text-foreground",
+                "status-in rounded border border-foreground/20 bg-surface px-4 py-3 text-sm text-foreground",
                 status === "success" ? "" : "hidden",
               ].join(" ")}
             >
@@ -169,7 +170,7 @@ export function ContactSection({ site }: ContactSectionProps) {
               role="alert"
               aria-live="assertive"
               className={[
-                "flex flex-col gap-3 rounded border border-red-600/40 bg-surface px-4 py-3 text-sm text-red-700",
+                "status-in flex flex-col gap-3 rounded border border-red-600/40 bg-surface px-4 py-3 text-sm text-red-700",
                 status === "error" ? "" : "hidden",
               ].join(" ")}
             >

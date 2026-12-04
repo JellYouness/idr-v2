@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
 import { siteMeta } from "@/lib/portfolio-content";
+import { RevealOnScroll } from "@/components/layout/RevealOnScroll";
 import { SectionSideNav } from "@/components/layout/SectionSideNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -26,6 +27,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-dvh font-sans antialiased">
         <SectionSideNav />
+        <RevealOnScroll />
         {children}
         <SiteFooter site={siteMeta} />
       </body>
