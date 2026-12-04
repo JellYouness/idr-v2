@@ -70,6 +70,8 @@ export interface HeroContent {
 
 export interface IntroContent extends HeroContent {
   portraitSrc: string;
+  /** Portrait shown on phones/tablets (below the lg breakpoint) */
+  portraitMobileSrc: string;
   portraitAlt: string;
 }
 

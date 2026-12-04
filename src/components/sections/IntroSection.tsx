@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { Text } from "@/components/ui/Text";
@@ -10,6 +10,16 @@ type IntroSectionProps = {
 };
 
 export function IntroSection({ intro }: IntroSectionProps) {
+  const portraitCommon = { alt: intro.portraitAlt, fill: true, priority: true };
+  const {
+    props: { srcSet: desktopPortraitSrcSet },
+  } = getImageProps({ ...portraitCommon, src: intro.portraitSrc, sizes: "48vw" });
+  const { props: mobilePortraitProps } = getImageProps({
+    ...portraitCommon,
+    src: intro.portraitMobileSrc,
+    sizes: "85vw",
+  });
+
   return (
     <Section id="about" ariaLabelledby="intro-headline" tone="light">
       <Container>
@@ -46,14 +56,15 @@ export function IntroSection({ intro }: IntroSectionProps) {
             ].join(" ")}
           >
             <div className="relative h-full min-h-[220px] w-full max-w-xl lg:h-[min(82vh,720px)] lg:min-h-[340px] lg:max-w-2xl">
-              <Image
-                src={intro.portraitSrc}
-                alt={intro.portraitAlt}
-                fill
-                className="object-cover object-center lg:object-contain lg:object-bottom"
-                sizes="(min-width: 1024px) 48vw, 85vw"
-                priority
-              />
+              {/* Phones get their own portrait; desktop (lg+) keeps the original */}
+              <picture>
+                <source media="(min-width: 1024px)" srcSet={desktopPortraitSrcSet} sizes="48vw" />
+                {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from mobilePortraitProps */}
+                <img
+                  {...mobilePortraitProps}
+                  className="object-cover object-[center_60%] lg:object-contain lg:object-bottom"
+                />
+              </picture>
             </div>
           </div>
 
