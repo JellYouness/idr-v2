@@ -23,12 +23,13 @@ function toMailtoHref(args: { to: string; subject: string; body: string }) {
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 
+/** Technical detail for the console only; visitors see a plain message. */
 function emailJsErrorText(err: unknown): string {
   if (err && typeof err === "object" && "text" in err) {
     return String((err as { text: string }).text);
   }
   if (err instanceof Error) return err.message;
-  return "Something went wrong. Please try again or use email directly.";
+  return String(err);
 }
 
 export function ContactSection({ site }: ContactSectionProps) {
@@ -36,10 +37,9 @@ export function ContactSection({ site }: ContactSectionProps) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorText, setErrorText] = useState("");
 
   const successRef = useRef<HTMLParagraphElement>(null);
-  const errorRef = useRef<HTMLParagraphElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     emailjs.init(emailJsConfig.publicKey);
@@ -68,7 +68,6 @@ export function ContactSection({ site }: ContactSectionProps) {
 
   const onSubmit: React.FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
-    setErrorText("");
     setStatus("sending");
 
     const templateParams = buildEmailJsTemplateParams({
@@ -90,8 +89,9 @@ export function ContactSection({ site }: ContactSectionProps) {
       setMessage("");
       requestAnimationFrame(() => scrollToRef(successRef.current));
     } catch (err) {
+      // Fields stay filled, so the email fallback below carries the visitor's message.
+      console.error("Contact form failed to send:", emailJsErrorText(err));
       setStatus("error");
-      setErrorText(emailJsErrorText(err));
       requestAnimationFrame(() => scrollToRef(errorRef.current));
     }
   };
@@ -164,19 +164,26 @@ export function ContactSection({ site }: ContactSectionProps) {
               Message sent. I’ll reply to the email you gave.
             </p>
 
-            <p
+            <div
               ref={errorRef}
               role="alert"
               aria-live="assertive"
               className={[
-                "rounded border border-red-600/40 bg-surface px-4 py-3 text-sm text-red-700",
+                "flex flex-col gap-3 rounded border border-red-600/40 bg-surface px-4 py-3 text-sm text-red-700",
                 status === "error" ? "" : "hidden",
               ].join(" ")}
             >
-              {errorText
-                ? `Your message didn’t send (${errorText}). Try again, or use “Email me directly” below.`
-                : "Your message didn’t send. Try again, or use “Email me directly” below."}
-            </p>
+              <p>
+                The form couldn’t send your message. Your text is still here:
+                send it by email instead and it reaches me the same way.
+              </p>
+              <a
+                href={mailtoHref}
+                className="inline-flex w-fit items-center justify-center bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+              >
+                Send it by email
+              </a>
+            </div>
 
             <label className="flex flex-col gap-2">
               <span className="text-sm font-medium text-foreground">Name</span>
