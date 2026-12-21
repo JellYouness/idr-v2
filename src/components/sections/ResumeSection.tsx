@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HoverWeight } from "@/components/ui/HoverWeight";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SkillBadge } from "@/components/ui/SkillBadge";
@@ -43,7 +44,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
           <div className="flex flex-col gap-14">
             <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
-                {resume.educationTitle}
+                <HoverWeight text={resume.educationTitle} />
               </h3>
               <ul className="flex flex-col gap-10">
                 {resume.education.map((item) => (
@@ -70,7 +71,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
 
             <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
-                {resume.skillsTitle}
+                <HoverWeight text={resume.skillsTitle} />
               </h3>
               <ul className="flex flex-col gap-4">
                 {resume.skills.map((skill) => (
@@ -84,7 +85,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
 
             <div data-reveal>
               <h3 className="mb-8 text-xl font-semibold text-foreground">
-                {resume.languagesTitle}
+                <HoverWeight text={resume.languagesTitle} />
               </h3>
               <dl className="grid w-fit grid-cols-[auto_auto] gap-x-10 gap-y-3 text-base">
                 {resume.languages.map((language) => (
@@ -99,7 +100,7 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
 
           <div data-reveal>
             <h3 className="mb-8 text-xl font-semibold text-foreground">
-              {resume.experienceTitle}
+              <HoverWeight text={resume.experienceTitle} />
             </h3>
             <ul className="flex flex-col gap-12">
               {resume.experience.map((job) => (

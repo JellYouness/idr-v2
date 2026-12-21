@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
 import { siteMeta } from "@/lib/portfolio-content";
+import { CustomCursor } from "@/components/layout/CustomCursor";
 import { RevealOnScroll } from "@/components/layout/RevealOnScroll";
 import { ScrollPlayhead } from "@/components/layout/ScrollPlayhead";
 import { SectionSideNav } from "@/components/layout/SectionSideNav";
@@ -30,6 +31,7 @@ export default function RootLayout({
         <SectionSideNav />
         <RevealOnScroll />
         <ScrollPlayhead />
+        <CustomCursor />
         {children}
         <SiteFooter site={siteMeta} />
       </body>

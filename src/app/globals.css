@@ -108,6 +108,55 @@ strong {
   }
 }
 
+/* ---------- Custom cursor (mouse users only, set by CustomCursor) ---------- */
+.has-custom-cursor body,
+.has-custom-cursor a,
+.has-custom-cursor button,
+.has-custom-cursor .cursor-grab,
+.has-custom-cursor .cursor-grab:active {
+  cursor: none;
+}
+
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: opacity 0.2s;
+}
+
+.custom-cursor-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.custom-cursor-ring {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  opacity: 0;
+  transform: scale(0.6) rotate(-20deg);
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.custom-cursor.is-over .custom-cursor-ring {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
 /* Keyboard focus: a visible ring in the section's own foreground color. */
 :focus-visible {
   outline: 2px solid var(--color-foreground);

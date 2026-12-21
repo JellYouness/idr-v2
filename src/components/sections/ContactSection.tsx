@@ -1,6 +1,7 @@
 "use client";
 
 import emailjs from "@emailjs/browser";
+import { HoverWeight } from "@/components/ui/HoverWeight";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
@@ -104,7 +105,7 @@ export function ContactSection({ site }: ContactSectionProps) {
               data-reveal
               className="text-balance text-3xl font-semibold text-foreground sm:text-4xl"
             >
-              Got footage that needs editing?
+              <HoverWeight text="Got footage that needs editing?" />
             </h2>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
               Tell me what the video is for, where it will be posted and when
