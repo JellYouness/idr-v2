@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
 import { HeroTitleVideo } from "@/components/ui/HeroTitleVideo";
+import { RoleScramble } from "@/components/ui/RoleScramble";
 import type { SiteMeta } from "@/lib/types";
 import { Container } from "../layout/Container";
 
@@ -41,7 +42,12 @@ export function LandingSection({ site }: LandingSectionProps) {
         <div className="flex flex-1 flex-col justify-end pb-14 pt-10 md:pb-20">
           <div className="w-full">
             <div className="flex flex-col gap-3 text-sm font-medium text-foreground md:flex-row md:items-start md:justify-between md:gap-6 md:text-base">
-              <p style={delay(220)} className="intro-rise md:max-w-[50%]">{site.roleLine}</p>
+              <p style={delay(220)} className="intro-rise md:max-w-[50%]">
+                <RoleScramble
+                  label={site.roleLine.replace(/\s+/g, " ")}
+                  roles={site.roleLine.split("/").map((role) => role.trim())}
+                />
+              </p>
               <p style={delay(300)} className="intro-rise text-balance md:max-w-[50%] md:text-right">
                 {[site.email, site.phoneDisplay, site.location].map((part, i, parts) => (
                   <Fragment key={part}>
