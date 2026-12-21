@@ -13,7 +13,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * - `data-marquee="1"`   a line of text slides sideways as you scroll
  *                        (-1 for the other way).
  * - `data-count="100"`   a number counts up the first time it shows.
- * - `data-scrub-words`   each word lights up in turn as you read down.
+ * - `data-scrub-words`   each word lights up in turn as you read down;
+ *                        `data-scrub-group` runs several paragraphs in order.
  * - `data-scrub-zoom`    the block grows into place as it scrolls in.
  * - `data-parallax-img`  the picture inside a frame drifts slower than it.
  *
@@ -72,19 +73,27 @@ export function ScrollFx() {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-scrub-words]").forEach((el) => {
-        const words = el.querySelectorAll("[data-word]");
+      // Words light up in reading order: a paragraph finishes before the
+      // next one starts, and the last word is lit while it is still well
+      // inside the screen. Paragraphs in a `data-scrub-group` share one run.
+      const scrubWords = (block: HTMLElement) => {
+        const words = block.querySelectorAll("[data-word]");
         gsap.fromTo(
           words,
-          { opacity: 0.16 },
+          { opacity: 0.2 },
           {
             opacity: 1,
             ease: "none",
             stagger: 0.1,
-            scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 52%", scrub: 1 },
+            scrollTrigger: { trigger: block, start: "top 90%", end: "bottom 86%", scrub: 0.5 },
           },
         );
-      });
+      };
+      gsap.utils.toArray<HTMLElement>("[data-scrub-group]").forEach(scrubWords);
+      gsap.utils
+        .toArray<HTMLElement>("[data-scrub-words]")
+        .filter((el) => !el.closest("[data-scrub-group]"))
+        .forEach(scrubWords);
 
       gsap.utils.toArray<HTMLElement>("[data-scrub-zoom]").forEach((el) => {
         gsap.fromTo(

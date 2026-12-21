@@ -67,7 +67,7 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
 
             <Portrait intro={intro} className="mt-8 lg:hidden" />
 
-            <div className="mt-8 flex flex-col gap-5 border-t border-border pt-8 text-lg leading-relaxed text-foreground sm:text-xl">
+            <div data-scrub-group className="mt-8 flex flex-col gap-5 border-t border-border pt-8 text-lg leading-relaxed text-foreground sm:text-xl">
               <ScrubText text={intro.title} />
               {intro.paragraphs.map((paragraph, index) => (
                 <ScrubText key={index} text={paragraph} />
