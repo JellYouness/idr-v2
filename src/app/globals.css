@@ -169,6 +169,12 @@ strong {
     transform 0.3s;
 }
 
+/* Hollow letters, used by the sliding line in the numbers band */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-foreground);
+}
+
 /* Keyboard focus: a visible ring in the section's own foreground color. */
 :focus-visible {
   outline: 2px solid var(--color-foreground);

@@ -4,6 +4,7 @@ import type {
   IntroContent,
   PortfolioSectionContent,
   ResumeContent,
+  StatsContent,
   ServicesContent,
   SiteMeta,
   SkillToolId,
@@ -62,6 +63,16 @@ export const introContent: IntroContent = {
     { label: "Design", value: "Photoshop · Illustrator" },
     { label: "Languages", value: "Arabic · French · English" },
     { label: "Based in", value: "Casablanca, on-site or remote" },
+  ],
+};
+
+export const statsContent: StatsContent = {
+  marquee: ["Video editing", "Motion design", "3D animation", "UGC ads"],
+  items: [
+    { count: 100, suffix: "+", label: "Projects edited for brands, agencies and creators" },
+    { value: "2020", label: "Editing since, from rough cut to final grade" },
+    { count: 17, suffix: " min", label: "Longest subtitled podcast cut for CineSahara" },
+    { count: 3, label: "Languages: Arabic, French and English" },
   ],
 };
 

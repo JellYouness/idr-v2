@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
+import { ScrubText } from "@/components/ui/ScrubText";
 import type { IntroContent, SiteMeta } from "@/lib/types";
 
 type IntroSectionProps = {
@@ -36,6 +37,7 @@ function Portrait({ intro, className }: { intro: IntroContent; className: string
         alt={intro.portraitAlt}
         fill
         sizes="(min-width: 1024px) 38vw, 92vw"
+        data-parallax-img
         className="object-contain object-bottom"
       />
     </div>
@@ -66,9 +68,9 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
             <Portrait intro={intro} className="mt-8 lg:hidden" />
 
             <div className="mt-8 flex flex-col gap-5 border-t border-border pt-8 text-lg leading-relaxed text-foreground sm:text-xl">
-              <p>{intro.title}</p>
+              <ScrubText text={intro.title} />
               {intro.paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <ScrubText key={index} text={paragraph} />
               ))}
             </div>
 

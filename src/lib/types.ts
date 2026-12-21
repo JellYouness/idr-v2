@@ -99,6 +99,12 @@ export interface IntroContent extends HeroContent {
   facts: { label: string; value: string }[];
 }
 
+export interface StatsContent {
+  /** Words for the two sliding lines */
+  marquee: string[];
+  items: { count?: number; value?: string; prefix?: string; suffix?: string; label: string }[];
+}
+
 export interface ResumeContent {
   sectionTitle: string;
   /** Large faint outlined word behind the title (e.g. “Resume.”) */

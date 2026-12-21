@@ -37,7 +37,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
       </Container>
 
       {/* PC: projects on a turning ring. Full width so the arc can run off the edges. */}
-      <div data-reveal className="hidden lg:block">
+      <div data-scrub-zoom className="hidden lg:block">
         <ProjectRing cards={content.cards} />
       </div>
 
