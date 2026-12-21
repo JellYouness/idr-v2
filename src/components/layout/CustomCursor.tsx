@@ -11,9 +11,9 @@ import { useEffect, useRef, useState } from "react";
  * dark sections. Mouse users only, and never with reduced motion.
  */
 
-const MAGNET_REACH = 36; // px around a button where it starts to lean
-const MAGNET_PULL = 0.28; // share of the mouse's offset from the centre
-const MAGNET_MAX = 12; // px
+const MAGNET_REACH = 16; // px around a button where it starts to lean
+const MAGNET_PULL = 0.16; // share of the mouse's offset from the centre
+const MAGNET_MAX = 8; // px, and never more than 8% of the button's own size
 
 type Magnet = { el: HTMLElement; x: number; y: number; gx: number; gy: number };
 
@@ -61,7 +61,12 @@ export function CustomCursor() {
       setDrag(!!el?.closest?.('[data-cursor="drag"]'));
       if (ref.current) ref.current.style.opacity = "1";
 
+      // Only the button closest to the mouse leans, so neighbours never
+      // drift into each other.
+      let nearest: { m: Magnet; cx: number; cy: number; max: number; d: number } | null = null;
       for (const m of getMagnets()) {
+        m.gx = 0;
+        m.gy = 0;
         const r = m.el.getBoundingClientRect();
         // The box as it would sit without our lean.
         const cx = r.left + r.width / 2 - m.x;
@@ -69,9 +74,17 @@ export function CustomCursor() {
         const near =
           Math.abs(e.clientX - cx) < r.width / 2 + MAGNET_REACH &&
           Math.abs(e.clientY - cy) < r.height / 2 + MAGNET_REACH;
-        const clamp = (v: number) => Math.max(-MAGNET_MAX, Math.min(MAGNET_MAX, v));
-        m.gx = near ? clamp((e.clientX - cx) * MAGNET_PULL) : 0;
-        m.gy = near ? clamp((e.clientY - cy) * MAGNET_PULL) : 0;
+        if (!near) continue;
+        const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (!nearest || d < nearest.d) {
+          nearest = { m, cx, cy, d, max: Math.min(MAGNET_MAX, Math.min(r.width, r.height) * 0.08) };
+        }
+      }
+      if (nearest) {
+        const { m, cx, cy, max } = nearest;
+        const clamp = (v: number) => Math.max(-max, Math.min(max, v));
+        m.gx = clamp((e.clientX - cx) * MAGNET_PULL);
+        m.gy = clamp((e.clientY - cy) * MAGNET_PULL);
       }
     };
     const onLeave = () => {
