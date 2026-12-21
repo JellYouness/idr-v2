@@ -3,8 +3,8 @@ import type { StatsContent } from "@/lib/types";
 type StatsSectionProps = { stats: StatsContent };
 
 /**
- * A band of big figures that float past at different speeds, under a line
- * of text that slides sideways as the page scrolls.
+ * A band of big figures that float past at different speeds, closed by a
+ * line of text that slides sideways as the page scrolls.
  */
 export function StatsSection({ stats }: StatsSectionProps) {
   const line = Array.from({ length: 4 }, () => stats.marquee.join("  ·  ")).join("  ·  ");
@@ -19,17 +19,8 @@ export function StatsSection({ stats }: StatsSectionProps) {
   return (
     <section
       aria-label="In numbers"
-      className="section-tone-dark relative overflow-hidden bg-background pt-24 pb-16 text-foreground md:pt-36 md:pb-24"
+      className="section-tone-dark relative overflow-hidden bg-background pt-6 pb-20 text-foreground md:pt-10 md:pb-28"
     >
-      <div aria-hidden className="whitespace-nowrap">
-        <p
-          data-marquee="1"
-          className="text-outline text-[clamp(3.5rem,11vw,10rem)] font-semibold uppercase leading-none tracking-tight"
-        >
-          {line}
-        </p>
-      </div>
-
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-14 px-6 py-20 md:px-10 lg:grid-cols-4 lg:py-28">
         {stats.items.map((item, i) => (
           <div key={item.label} data-speed={layout[i]?.speed ?? "1"} className={layout[i]?.className}>
@@ -49,6 +40,14 @@ export function StatsSection({ stats }: StatsSectionProps) {
         ))}
       </div>
 
+      <div aria-hidden className="whitespace-nowrap">
+        <p
+          data-marquee="1"
+          className="text-outline text-[clamp(3.5rem,11vw,10rem)] font-semibold uppercase leading-none tracking-tight"
+        >
+          {line}
+        </p>
+      </div>
     </section>
   );
 }
