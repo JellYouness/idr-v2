@@ -1,10 +1,11 @@
+import { TimelineStrip } from "@/components/ui/TimelineStrip";
 import type { StatsContent } from "@/lib/types";
 
 type StatsSectionProps = { stats: StatsContent };
 
 /**
- * A band of big figures that float past at different speeds, between two
- * lines of text sliding in opposite directions as the page scrolls.
+ * A band of big figures that float past at different speeds, between a
+ * sliding line of text and an edit timeline that builds as the page scrolls.
  */
 export function StatsSection({ stats }: StatsSectionProps) {
   const line = Array.from({ length: 4 }, () => stats.marquee.join("  ·  ")).join("  ·  ");
@@ -19,7 +20,7 @@ export function StatsSection({ stats }: StatsSectionProps) {
   return (
     <section
       aria-label="In numbers"
-      className="section-tone-dark relative overflow-hidden bg-background py-24 text-foreground md:py-36"
+      className="section-tone-dark relative overflow-hidden bg-background pt-24 pb-16 text-foreground md:pt-36 md:pb-24"
     >
       <div aria-hidden className="whitespace-nowrap">
         <p
@@ -49,13 +50,10 @@ export function StatsSection({ stats }: StatsSectionProps) {
         ))}
       </div>
 
-      <div aria-hidden className="whitespace-nowrap">
-        <p
-          data-marquee="-1"
-          className="text-[clamp(3.5rem,11vw,10rem)] font-semibold uppercase leading-none tracking-tight text-foreground/90"
-        >
-          {line}
-        </p>
+      <div className="overflow-hidden pt-4">
+        <div className="min-w-[680px] max-md:-ml-[120px]">
+          <TimelineStrip />
+        </div>
       </div>
     </section>
   );

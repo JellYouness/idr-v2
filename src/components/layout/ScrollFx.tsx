@@ -15,6 +15,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * - `data-count="100"`   a number counts up the first time it shows.
  * - `data-scrub-words`   each word lights up in turn as you read down.
  * - `data-scrub-zoom`    the block grows into place as it scrolls in.
+ * - `data-timeline`     clips are laid in one by one, a playhead sweeps.
  * - `data-parallax-img`  the picture inside a frame drifts slower than it.
  *
  * Nothing moves for visitors who ask for reduced motion.
@@ -97,6 +98,30 @@ export function ScrollFx() {
             ease: "none",
             scrollTrigger: { trigger: el, start: "top 95%", end: "top 35%", scrub: 1 },
           },
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-timeline]").forEach((el) => {
+        const clips = el.querySelectorAll("[data-clip]");
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: el, start: "top 95%", end: "bottom 45%", scrub: 1.2 },
+        });
+        tl.fromTo(
+          clips,
+          { clipPath: "inset(0% 100% 0% 0% round 999px)", x: 40 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 999px)",
+            x: 0,
+            ease: "power2.out",
+            stagger: 0.08,
+            duration: 0.5,
+          },
+          0,
+        ).fromTo(
+          el.querySelector("[data-playhead]"),
+          { left: "0%" },
+          { left: "100%", ease: "none", duration: tl.duration() || 1.5 },
+          0,
         );
       });
 
