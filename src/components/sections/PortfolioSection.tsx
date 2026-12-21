@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { PortfolioPreviewVideo } from "@/components/ui/PortfolioPreviewVideo";
+import { ProjectRing } from "@/components/ui/ProjectRing";
 import { SkillIcon } from "@/components/ui/SkillIcon";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import { toolLabels } from "@/lib/portfolio-content";
@@ -33,7 +34,15 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
           />
         </h2>
 
-        <div className="grid gap-8 md:grid-cols-3">
+      </Container>
+
+      {/* PC: projects on a turning ring. Full width so the arc can run off the edges. */}
+      <div data-reveal className="hidden lg:block">
+        <ProjectRing cards={content.cards} />
+      </div>
+
+      <Container>
+        <div className="grid gap-8 md:grid-cols-3 lg:hidden">
           {content.cards.map((card, index) => (
             <article
               key={card.title}

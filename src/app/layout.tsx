@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import "./globals.css";
 import { siteMeta } from "@/lib/portfolio-content";
 import { RevealOnScroll } from "@/components/layout/RevealOnScroll";
+import { ScrollPlayhead } from "@/components/layout/ScrollPlayhead";
 import { SectionSideNav } from "@/components/layout/SectionSideNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -28,6 +29,7 @@ export default function RootLayout({
       <body className="min-h-dvh font-sans antialiased">
         <SectionSideNav />
         <RevealOnScroll />
+        <ScrollPlayhead />
         {children}
         <SiteFooter site={siteMeta} />
       </body>
