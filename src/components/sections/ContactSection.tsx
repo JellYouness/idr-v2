@@ -221,7 +221,8 @@ export function ContactSection({ site }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="inline-flex min-h-13 min-w-[min(100%,16rem)] items-center justify-center border border-foreground/35 px-10 py-4 text-center text-sm font-medium text-foreground transition-colors enabled:hover:bg-foreground enabled:hover:text-background disabled:cursor-not-allowed disabled:opacity-70"
+                data-magnetic
+            className="inline-flex min-h-13 min-w-[min(100%,16rem)] items-center justify-center border border-foreground/35 px-10 py-4 text-center text-sm font-medium text-foreground transition-colors enabled:hover:bg-foreground enabled:hover:text-background disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {status === "sending" ? (
                   <span className="inline-flex items-center gap-2">

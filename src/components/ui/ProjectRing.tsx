@@ -21,12 +21,32 @@ const SIDE_X = 205; // how far a neighbour sits from the centre
 const SIDE_SCALE = 0.84;
 const SIDE_BLUR = 10; // px at a neighbour's resting place
 const PX_PER_STEP = 260; // drag distance that turns one card
-const FRICTION = 0.92;
+const FRICTION = 0.92; // per 60 fps frame while coasting after a flick
+const SETTLE_S = 0.42; // seconds to glide onto a card: no overshoot, no bounce
 const AUTO_STEP_MS = 4500;
 const INTRO_MS = 1200;
 const FPS = 25; // timecode frames
 
 type RingProps = { cards: PortfolioCard[] };
+
+/**
+ * Critically damped glide toward a target (no overshoot), frame-rate
+ * independent. Returns the new position; `v` carries the speed per second.
+ */
+function smoothDamp(cur: number, target: number, v: { vel: number }, smoothTime: number, dt: number) {
+  const omega = 2 / smoothTime;
+  const x = omega * dt;
+  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = cur - target;
+  const temp = (v.vel + omega * change) * dt;
+  v.vel = (v.vel - omega * temp) * exp;
+  let out = target + (change + temp) * exp;
+  if (target - cur > 0 === out > target) {
+    out = target;
+    v.vel = 0;
+  }
+  return out;
+}
 
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
@@ -54,6 +74,9 @@ export function ProjectRing({ cards }: RingProps) {
     introStart: 0,
     tiltX: 0,
     tiltY: 0,
+    goalTiltX: 0,
+    goalTiltY: 0,
+    lastFrame: 0,
     reduce: false,
   });
 
@@ -81,6 +104,8 @@ export function ProjectRing({ cards }: RingProps) {
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, s.lastFrame ? (now - s.lastFrame) / 1000 : 1 / 60);
+      s.lastFrame = now;
       if (!s.visible) return;
 
       const idle = !s.dragging && !s.hover && !s.reduce;
@@ -93,21 +118,25 @@ export function ProjectRing({ cards }: RingProps) {
       if (!s.dragging) {
         if (s.target === null) {
           // Coast after a flick, then settle on the card it would reach.
-          s.pos += s.vel;
-          s.vel *= FRICTION;
-          if (Math.abs(s.vel) < 0.004) s.target = Math.round(s.pos);
+          s.pos += s.vel * dt;
+          s.vel *= Math.pow(FRICTION, dt * 60);
+          if (Math.abs(s.vel) < 0.9) s.target = Math.round(s.pos);
         } else if (s.reduce) {
           s.pos = s.target;
           s.vel = 0;
         } else {
-          s.vel = s.vel * 0.76 + (s.target - s.pos) * 0.075;
-          s.pos += s.vel;
-          if (Math.abs(s.target - s.pos) < 0.0005 && Math.abs(s.vel) < 0.0005) {
+          s.pos = smoothDamp(s.pos, s.target, s, SETTLE_S, dt);
+          if (Math.abs(s.target - s.pos) < 0.0005 && Math.abs(s.vel) < 0.005) {
             s.pos = s.target;
             s.vel = 0;
           }
         }
       }
+
+      // The front card's lean follows the cursor softly.
+      const k = 1 - Math.exp(-dt * 8);
+      s.tiltX += (s.goalTiltX - s.tiltX) * k;
+      s.tiltY += (s.goalTiltY - s.tiltY) * k;
 
       const intro = s.reduce ? 1 : easeOutExpo(Math.min(1, (now - s.introStart) / INTRO_MS));
       const frontIdx = ((Math.round(s.pos) % n) + n) % n;
@@ -200,8 +229,8 @@ export function ProjectRing({ cards }: RingProps) {
       const r = el.getBoundingClientRect();
       const inside =
         e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-      s.tiltY = inside ? ((e.clientX - r.left) / r.width - 0.5) * 8 : 0;
-      s.tiltX = inside ? -((e.clientY - r.top) / r.height - 0.5) * 8 : 0;
+      s.goalTiltY = inside ? ((e.clientX - r.left) / r.width - 0.5) * 6 : 0;
+      s.goalTiltX = inside ? -((e.clientY - r.top) / r.height - 0.5) * 6 : 0;
       return;
     }
     const dx = e.clientX - s.lastX;
@@ -210,8 +239,8 @@ export function ProjectRing({ cards }: RingProps) {
       s.moved = true;
       s.target = null;
       s.vel = 0;
-      s.tiltX = 0;
-      s.tiltY = 0;
+      s.goalTiltX = 0;
+      s.goalTiltY = 0;
       try {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       } catch {
@@ -221,7 +250,9 @@ export function ProjectRing({ cards }: RingProps) {
     const now = performance.now();
     const d = -dx / PX_PER_STEP;
     s.pos += d;
-    s.vel = (d / Math.max(1, now - s.lastT)) * 16;
+    // Speed per second, softened so one jerky sample can't fling the ring.
+    const sample = (d / Math.max(1, now - s.lastT)) * 1000;
+    s.vel = s.vel * 0.6 + sample * 0.4;
     s.lastX = e.clientX;
     s.lastT = now;
   };
@@ -259,6 +290,7 @@ export function ProjectRing({ cards }: RingProps) {
     <div className="relative">
       <div
         ref={stageRef}
+        data-cursor="drag"
         role="region"
         aria-roledescription="carousel"
         aria-label="Projects. Drag or use the arrow keys to turn, Enter for sound."
@@ -274,8 +306,8 @@ export function ProjectRing({ cards }: RingProps) {
         onPointerLeave={() => {
           const s = sim.current;
           s.hover = false;
-          s.tiltX = 0;
-          s.tiltY = 0;
+          s.goalTiltX = 0;
+          s.goalTiltY = 0;
         }}
         className="relative w-full cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
         style={{ height: CARD_H + 60, perspective: "1400px" }}

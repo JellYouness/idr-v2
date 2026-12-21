@@ -2,7 +2,6 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import type { IntroContent, SiteMeta } from "@/lib/types";
 
 type IntroSectionProps = {
@@ -19,7 +18,8 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
       href={href}
       aria-label={label}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex size-14 items-center justify-center rounded-full border border-border text-foreground transition-colors duration-300 hover:border-foreground hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+      data-magnetic
+            className="flex size-14 items-center justify-center rounded-full border border-border text-foreground transition-colors duration-300 hover:border-foreground hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {children}
@@ -46,19 +46,6 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
   return (
     <Section id="about" ariaLabelledby="intro-headline" tone="light">
       <Container>
-        <div className="mb-10 hidden lg:flex lg:justify-start">
-          <Image
-            src="/images/Hello.png"
-            alt={intro.greeting}
-            width={640}
-            height={128}
-            priority
-            sizes="50vw"
-            data-reveal
-            className={sectionTitleImageClassName}
-          />
-        </div>
-
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
           {/* Left: name, role, figure, story, facts */}
           <div data-reveal className="flex flex-col">
@@ -104,7 +91,7 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
             <p className={`${labelClass} lg:mt-8`}>Contact</p>
             <a
               href={`mailto:${site.email}`}
-              className="mt-3 break-all text-xl font-medium text-foreground underline-offset-4 hover:underline sm:text-2xl"
+              className="mt-3 text-lg font-medium text-foreground underline-offset-4 [overflow-wrap:anywhere] hover:underline sm:text-xl xl:text-2xl"
             >
               {site.email}
             </a>
