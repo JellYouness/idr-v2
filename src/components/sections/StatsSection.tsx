@@ -1,11 +1,10 @@
-import { TimelineStrip } from "@/components/ui/TimelineStrip";
 import type { StatsContent } from "@/lib/types";
 
 type StatsSectionProps = { stats: StatsContent };
 
 /**
- * A band of big figures that float past at different speeds, between a
- * sliding line of text and an edit timeline that builds as the page scrolls.
+ * A band of big figures that float past at different speeds, under a line
+ * of text that slides sideways as the page scrolls.
  */
 export function StatsSection({ stats }: StatsSectionProps) {
   const line = Array.from({ length: 4 }, () => stats.marquee.join("  ·  ")).join("  ·  ");
@@ -50,11 +49,6 @@ export function StatsSection({ stats }: StatsSectionProps) {
         ))}
       </div>
 
-      <div className="overflow-hidden pt-4">
-        <div className="min-w-[680px] max-md:-ml-[120px]">
-          <TimelineStrip />
-        </div>
-      </div>
     </section>
   );
 }
