@@ -18,7 +18,7 @@ export default function Home() {
     <main>
       <LandingSection site={siteMeta} />
       <LandingIntroDivider />
-      <IntroSection intro={introContent} />
+      <IntroSection intro={introContent} site={siteMeta} />
       <ServicesSection services={servicesContent} />
       <PortfolioSection content={portfolioSectionContent} site={siteMeta} />
       <ResumeSection resume={resumeContent} resumeHref={siteMeta.resumeCta.href} />

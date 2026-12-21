@@ -55,6 +55,14 @@ export const introContent: IntroContent = {
   portraitSrc: "/images/hero.png",
   portraitMobileSrc: "/images/hero-mobile.webp",
   portraitAlt: "Portrait of Idrissi Oussama",
+  stat: { value: "100+", label: "projects since 2020" },
+  facts: [
+    { label: "Editing", value: "Premiere Pro · DaVinci Resolve" },
+    { label: "Motion & 3D", value: "After Effects · Blender" },
+    { label: "Design", value: "Photoshop · Illustrator" },
+    { label: "Languages", value: "Arabic · French · English" },
+    { label: "Based in", value: "Casablanca, on-site or remote" },
+  ],
 };
 
 export const servicesContent: ServicesContent = {
