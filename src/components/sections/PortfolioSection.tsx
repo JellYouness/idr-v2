@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { PortfolioPreviewVideo } from "@/components/ui/PortfolioPreviewVideo";
+import { ProjectRing } from "@/components/ui/ProjectRing";
 import { SkillIcon } from "@/components/ui/SkillIcon";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import { toolLabels } from "@/lib/portfolio-content";
@@ -33,7 +34,15 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
           />
         </h2>
 
-        <div className="grid gap-8 md:grid-cols-3">
+      </Container>
+
+      {/* PC: projects on a turning ring. Full width so the arc can run off the edges. */}
+      <div data-scrub-zoom className="hidden overflow-x-clip lg:block">
+        <ProjectRing cards={content.cards} />
+      </div>
+
+      <Container>
+        <div className="grid gap-8 md:grid-cols-3 lg:hidden">
           {content.cards.map((card, index) => (
             <article
               key={card.title}
@@ -66,12 +75,14 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             href={site.portfolioCta.href}
             target="_blank"
             rel="noopener noreferrer"
+            data-magnetic
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-foreground bg-white px-10 py-4 text-center text-sm font-medium text-foreground transition-colors duration-300 ease-out hover:bg-foreground hover:text-white focus-visible:bg-foreground focus-visible:text-white"
           >
             {site.portfolioCta.label}
           </a>
           <a
             href="#contact"
+            data-magnetic
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-foreground bg-foreground px-10 py-4 text-center text-sm font-medium text-white transition-colors duration-300 ease-out hover:bg-white hover:text-foreground focus-visible:bg-white focus-visible:text-foreground"
           >
             Start a project

@@ -93,6 +93,16 @@ export interface IntroContent extends HeroContent {
   /** Portrait shown on phones/tablets (below the lg breakpoint) */
   portraitMobileSrc: string;
   portraitAlt: string;
+  /** Headline figure under the role line, e.g. 100+ projects */
+  stat: { value: string; label: string };
+  /** Label / value rows under the paragraphs */
+  facts: { label: string; value: string }[];
+}
+
+export interface StatsContent {
+  /** Words for the two sliding lines */
+  marquee: string[];
+  items: { count?: number; value?: string; prefix?: string; suffix?: string; label: string }[];
 }
 
 export interface ResumeContent {

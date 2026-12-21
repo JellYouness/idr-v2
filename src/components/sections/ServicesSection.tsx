@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { HoverWeight } from "@/components/ui/HoverWeight";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SkillIcon } from "@/components/ui/SkillIcon";
@@ -20,7 +21,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
               data-reveal
               className="text-balance text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
             >
-              {services.title}
+              <HoverWeight text={services.title} />
             </h2>
             <p data-reveal style={{ "--delay": "120ms" } as CSSProperties} className="mt-6 max-w-sm text-lg leading-relaxed text-muted">
               {services.intro}
@@ -41,10 +42,15 @@ export function ServicesSection({ services }: ServicesSectionProps) {
               <li
                 key={service.title}
                 data-reveal
-                className="flex flex-col gap-3 border-b border-foreground/15 py-8"
+                className="group relative flex flex-col gap-3 border-b border-foreground/15 py-8"
               >
-                <h3 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-                  {service.title}
+                {/* Hover: the rule fills left to right like a render bar, the title nudges forward */}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-0 bg-foreground transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 motion-reduce:transition-none"
+                />
+                <h3 className="text-2xl font-medium tracking-tight text-foreground transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 motion-reduce:transition-none sm:text-3xl">
+                  <HoverWeight text={service.title} />
                 </h3>
                 <p className="max-w-[52ch] text-base leading-relaxed text-muted">
                   {service.description}

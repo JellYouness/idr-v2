@@ -1,6 +1,7 @@
 "use client";
 
 import emailjs from "@emailjs/browser";
+import { HoverWeight } from "@/components/ui/HoverWeight";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
@@ -104,7 +105,7 @@ export function ContactSection({ site }: ContactSectionProps) {
               data-reveal
               className="text-balance text-3xl font-semibold text-foreground sm:text-4xl"
             >
-              Got footage that needs editing?
+              <HoverWeight text="Got footage that needs editing?" />
             </h2>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
               Tell me what the video is for, where it will be posted and when
@@ -220,7 +221,8 @@ export function ContactSection({ site }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="inline-flex min-h-13 min-w-[min(100%,16rem)] items-center justify-center border border-foreground/35 px-10 py-4 text-center text-sm font-medium text-foreground transition-colors enabled:hover:bg-foreground enabled:hover:text-background disabled:cursor-not-allowed disabled:opacity-70"
+                data-magnetic
+            className="inline-flex min-h-13 min-w-[min(100%,16rem)] items-center justify-center border border-foreground/35 px-10 py-4 text-center text-sm font-medium text-foreground transition-colors enabled:hover:bg-foreground enabled:hover:text-background disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {status === "sending" ? (
                   <span className="inline-flex items-center gap-2">
