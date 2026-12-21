@@ -17,7 +17,10 @@ import type { PortfolioCard } from "@/lib/types";
 
 const CARD_W = 320;
 const CARD_H = 568; // 9:16, the videos' own shape
-const SIDE_X = 205; // how far a neighbour sits from the centre
+// Neighbours sit on a wheel, like the rim of a turning reel: each step is
+// ARC_DEG round it, on a radius that fits the stage (WHEEL_R at most).
+const ARC_DEG = 24;
+const WHEEL_R = 900;
 const SIDE_SCALE = 0.84;
 const SIDE_BLUR = 10; // px at a neighbour's resting place
 const PX_PER_STEP = 260; // drag distance that turns one card
@@ -77,6 +80,7 @@ export function ProjectRing({ cards }: RingProps) {
     goalTiltX: 0,
     goalTiltY: 0,
     lastFrame: 0,
+    radius: WHEEL_R,
     reduce: false,
   });
 
@@ -154,10 +158,11 @@ export function ProjectRing({ cards }: RingProps) {
         const a = Math.abs(p);
         const shown = Math.min(a, 1); // resting places stop at ±1
         const dir = Math.sign(p);
-        const x = dir * shown * SIDE_X * intro;
-        const y = shown * shown * 26 * intro;
-        const rotZ = dir * shown * 5 * intro;
-        const rotY = -dir * shown * 16 * intro;
+        const theta = ((dir * shown * ARC_DEG * Math.PI) / 180) * intro;
+        const x = s.radius * Math.sin(theta);
+        const y = s.radius * (1 - Math.cos(theta));
+        const rotZ = (theta * 180) / Math.PI;
+        const rotY = -dir * shown * 8 * intro;
         const scale = 1 - shown * (1 - SIDE_SCALE);
         // Past ±1 a card is travelling round the back: fade it out there.
         const opacity = (a <= 1 ? 1 : Math.max(0, 1 - (a - 1) * 2)) * Math.min(1, intro * 1.5);
@@ -191,9 +196,24 @@ export function ProjectRing({ cards }: RingProps) {
     );
     if (stageRef.current) io.observe(stageRef.current);
 
+    // Fit the wheel to the stage: a neighbour's outer edge stays inside it.
+    const fit = () => {
+      const w = stageRef.current?.clientWidth ?? 0;
+      const a = (ARC_DEG * Math.PI) / 180;
+      const sin = Math.sin(a);
+      // Half the width a tilted neighbour takes up, plus a small margin.
+      const half = ((CARD_W * Math.cos(a) + CARD_H * sin) * SIDE_SCALE) / 2;
+      const room = w / 2 - half - 24;
+      s.radius = Math.max(500, Math.min(WHEEL_R, room / sin));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (stageRef.current) ro.observe(stageRef.current);
+
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
     };
   }, [n]);
 
@@ -310,7 +330,7 @@ export function ProjectRing({ cards }: RingProps) {
           s.goalTiltY = 0;
         }}
         className="relative w-full cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
-        style={{ height: CARD_H + 60, perspective: "1400px" }}
+        style={{ height: CARD_H + 110, perspective: "1400px" }}
       >
         <div
           className="absolute left-1/2"
