@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipPlayer } from "@/components/ui/ClipPlayer";
-import type { TitleClip } from "@/lib/types";
+import type { Clip } from "@/lib/types";
 
 /**
  * One word set very large, with a project clip sitting between two letters.
@@ -16,7 +16,7 @@ import type { TitleClip } from "@/lib/types";
 const HOLD_MS = 3600;
 const LETTER_STAGGER_MS = 45;
 
-type HeroTitleReelProps = { id?: string; text: string; clips: TitleClip[] };
+type HeroTitleReelProps = { id?: string; text: string; clips: Clip[] };
 
 type Turn = { slot: number; clip: number };
 
@@ -30,7 +30,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const rootRef = useRef<HTMLHeadingElement>(null);
   const [turn, setTurn] = useState(0);
   const [started, setStarted] = useState(false);
-  const [player, setPlayer] = useState<{ clip: TitleClip; origin: HTMLVideoElement } | null>(null);
+  const [player, setPlayer] = useState<{ clip: Clip; origin: HTMLVideoElement } | null>(null);
   const held = useRef(false); // mouse or focus on a clip
   const playerOpen = useRef(false);
 
@@ -52,7 +52,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
     };
   }, []);
 
-  const openPlayer = (button: HTMLButtonElement, clip: TitleClip) => {
+  const openPlayer = (button: HTMLButtonElement, clip: Clip) => {
     const origin = button.querySelector("video");
     if (!origin) return;
     playerOpen.current = true;

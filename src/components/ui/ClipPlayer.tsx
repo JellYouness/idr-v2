@@ -1,24 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { TitleClip } from "@/lib/types";
+import type { Clip } from "@/lib/types";
 
 /**
- * Full-screen player for a title clip. The clip grows from where it sat in the
- * word to its real shape, then fades into the full video, which plays with
+ * Full-screen player for a project clip. The clip grows from where it sat on the
+ * page to its real shape, then fades into the full video, which plays with
  * sound. Closing (button, Escape or a click beside the video) sends it back.
  */
 
 const GROW = { duration: 850, easing: "cubic-bezier(0.83, 0, 0.17, 1)" };
 
+/** Where a clip sits on the page: its small video, or a card drawn on a canvas */
+export type ClipOrigin = Pick<HTMLVideoElement, "currentTime" | "getBoundingClientRect">;
+
 type ClipPlayerProps = {
-  clip: TitleClip;
-  /** The small video it grows out of and returns to */
-  origin: HTMLVideoElement;
+  clip: Clip;
+  /** What it grows out of and returns to */
+  origin: ClipOrigin;
   onClosed: () => void;
 };
 
-const boxOf = (el: Element): Keyframe => {
+const boxOf = (el: Pick<Element, "getBoundingClientRect">): Keyframe => {
   const { left, top, width, height } = el.getBoundingClientRect();
   return {
     left: `${left}px`,
@@ -107,7 +110,8 @@ export function ClipPlayer({ clip, origin, onClosed }: ClipPlayerProps) {
     >
       <div className="clip-player-bar">
         <p>
-          {clip.title} <span className="text-[#a3a3a3]">{clip.year}</span>
+          {clip.title}{" "}
+          {clip.year ? <span className="text-[#a3a3a3]">{clip.year}</span> : null}
         </p>
         <button type="button" onClick={close} className="clip-player-close">
           Close

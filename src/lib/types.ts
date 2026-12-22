@@ -6,11 +6,11 @@ export type SkillToolId =
   | "blender"
   | "davinci";
 
-/** A short clip shown inside the big hero title */
-export interface TitleClip {
+/** A project: a small silent loop that opens large with sound */
+export interface Clip {
   title: string;
-  year: string;
-  /** Small silent loop shown inside the title */
+  year?: string;
+  /** Small silent loop shown on the page */
   src: string;
   poster: string;
   /** Larger version with sound, opened on click */
@@ -43,16 +43,6 @@ export interface ExperienceItem {
   subtitle: string;
   /** One or more body paragraphs */
   description: string[];
-}
-
-export interface PortfolioCard {
-  title: string;
-  toolId: SkillToolId;
-  /** Public path to preview video (e.g. /videos/clip.mp4) */
-  videoSrc: string;
-  /** Still frame shown before the video loads (e.g. /videos/posters/clip.webp) */
-  posterSrc: string;
-  subtitle?: string;
 }
 
 export interface GalleryItem {
@@ -138,6 +128,12 @@ export interface ResumeContent {
 }
 
 export interface PortfolioSectionContent {
-  sectionLabel?: string;
-  cards: PortfolioCard[];
+  clips: Clip[];
+  beforeAfter: {
+    title: string;
+    text: string;
+    /** One video holding both versions: raw on top, edited below */
+    src: string;
+    poster: string;
+  };
 }
