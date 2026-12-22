@@ -8,6 +8,7 @@ import type {
   ServicesContent,
   SiteMeta,
   SkillToolId,
+  TitleClip,
 } from "./types";
 import { emailConfig } from "@/config/email";
 
@@ -40,6 +41,15 @@ export const siteMeta: SiteMeta = {
     href: "/resume/idrissi-oussama-cv-en.pdf",
   },
 };
+
+export const titleClips: TitleClip[] = [
+  { title: "Going viral", year: "2025", src: "/videos/title/going-viral.mp4", poster: "/videos/title/going-viral.webp" },
+  { title: "Black Friday", year: "2025", src: "/videos/title/black-friday.mp4", poster: "/videos/title/black-friday.webp" },
+  { title: "Who am I", year: "2025", src: "/videos/title/who-am-i.mp4", poster: "/videos/title/who-am-i.webp" },
+  { title: "YouTube edit", year: "2025", src: "/videos/title/youtube-edit.mp4", poster: "/videos/title/youtube-edit.webp" },
+  { title: "Landify", year: "2025", src: "/videos/title/landify.mp4", poster: "/videos/title/landify.webp" },
+  { title: "Motion graphics", year: "2025", src: "/videos/title/motion-graphics.mp4", poster: "/videos/title/motion-graphics.webp" },
+];
 
 export const heroContent: HeroContent = {
   greeting: "Hello!",

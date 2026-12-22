@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
-import { HeroTitleVideo } from "@/components/ui/HeroTitleVideo";
+import { HeroNameReel } from "@/components/ui/HeroNameReel";
 import { RoleScramble } from "@/components/ui/RoleScramble";
+import { titleClips } from "@/lib/portfolio-content";
 import type { SiteMeta } from "@/lib/types";
 import { Container } from "../layout/Container";
 
@@ -16,10 +17,10 @@ export function LandingSection({ site }: LandingSectionProps) {
   return (
     <section
       id="top"
-      aria-labelledby="landing-portfolio-title"
-      className="section-tone-dark flex min-h-dvh flex-col bg-background text-foreground"
+      aria-labelledby="landing-title"
+      className="section-tone-dark flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
     >
-      <Container className="flex h-screen flex-col justify-center">
+      <Container className="flex h-screen flex-col justify-center lg:px-12!">
         <div className="pt-8 md:pt-12">
           <div className="flex flex-col gap-1.5 text-foreground">
             <Image
@@ -60,17 +61,7 @@ export function LandingSection({ site }: LandingSectionProps) {
                 ))}
               </p>
             </div>
-            <div style={delay(380)} className="intro-wipe mt-6 md:mt-10">
-              <HeroTitleVideo
-                id="landing-portfolio-title"
-                src="/videos/port.mp4"
-                poster="/videos/port-poster.webp"
-                label="Portfolio"
-                width={1600}
-                height={366}
-                className="h-auto w-full object-contain object-left md:object-center"
-              />
-            </div>
+            <HeroNameReel id="landing-title" name={site.name} clips={titleClips} />
           </div>
         </div>
       </Container>

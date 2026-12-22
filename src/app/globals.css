@@ -216,6 +216,103 @@ body {
   --color-button-fill: #ebebeb;
 }
 
+/* ---------- Hero name with project clips (HeroNameReel) ---------- */
+.name-reel {
+  --card: 1.24em; /* 16:9 at capital height */
+  --card-gap: 0.1em;
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.name-reel-word {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin-left: -0.045em; /* the I's side bearing, so it lines up with the logo */
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+  /* phones: one word per line; the longer word plus a clip fills the width */
+  font-size: calc(100cqi / 5.98);
+}
+
+.name-reel-word + .name-reel-word {
+  margin-top: 0.3em;
+}
+
+.name-reel-slot {
+  position: relative;
+  flex-shrink: 0;
+  width: 0;
+  height: 0.7em;
+  margin-inline: 0;
+  /* hides the clip as the gap closes, but lets the caption show below */
+  clip-path: inset(0 0 -300%);
+  transition:
+    width 0.9s cubic-bezier(0.83, 0, 0.17, 1),
+    margin 0.9s cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+.name-reel-slot.is-open {
+  width: var(--card);
+  margin-inline: var(--card-gap);
+}
+
+.name-reel-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  transform: translateX(-50%);
+}
+
+.name-reel-card video {
+  display: block;
+  width: 100%;
+  height: 0.7em;
+  object-fit: cover;
+}
+
+.name-reel-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.name-reel-year {
+  display: none;
+  color: var(--color-muted);
+}
+
+@media (min-width: 768px) {
+  .name-reel {
+    display: flex;
+    margin-top: 2.5rem;
+  }
+
+  .name-reel-word {
+    font-size: calc(100cqi / 9.2);
+  }
+
+  .name-reel-word + .name-reel-word {
+    margin-top: 0;
+    margin-left: 0.28em;
+  }
+
+  .name-reel-caption {
+    font-size: 0.8125rem;
+  }
+
+  .name-reel-year {
+    display: inline;
+  }
+}
+
 .section-tone-dark {
   --color-background: #0a0a0a;
   --color-foreground: #f5f5f5;

@@ -6,6 +6,14 @@ export type SkillToolId =
   | "blender"
   | "davinci";
 
+/** A short clip shown inside the big name in the hero */
+export interface TitleClip {
+  title: string;
+  year: string;
+  src: string;
+  poster: string;
+}
+
 export interface SkillItem {
   id: SkillToolId;
   label: string;
