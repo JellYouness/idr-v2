@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
 import { HeroTitleVideo } from "@/components/ui/HeroTitleVideo";
+import { HeroWall } from "@/components/ui/HeroWall";
 import { RoleScramble } from "@/components/ui/RoleScramble";
 import type { SiteMeta } from "@/lib/types";
 import { Container } from "../layout/Container";
@@ -17,9 +18,15 @@ export function LandingSection({ site }: LandingSectionProps) {
     <section
       id="top"
       aria-labelledby="landing-portfolio-title"
-      className="section-tone-dark flex min-h-dvh flex-col bg-background text-foreground"
+      className="section-tone-dark relative isolate flex min-h-dvh flex-col overflow-hidden bg-background text-foreground"
     >
-      <Container className="flex h-screen flex-col justify-center">
+      <HeroWall />
+      {/* Darken top and bottom so the name and the title read over the wall */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-background)_0%,transparent_20%,transparent_42%,var(--color-background)_72%)]"
+      />
+      <Container className="relative flex h-screen flex-col justify-center">
         <div className="pt-8 md:pt-12">
           <div className="flex flex-col gap-1.5 text-foreground">
             <Image
@@ -60,7 +67,7 @@ export function LandingSection({ site }: LandingSectionProps) {
                 ))}
               </p>
             </div>
-            <div style={delay(380)} className="intro-wipe mt-6 md:mt-10">
+            <div style={delay(380)} className="intro-wipe mt-6 mix-blend-screen [&_video]:contrast-[1.35] md:mt-10">
               <HeroTitleVideo
                 id="landing-portfolio-title"
                 src="/videos/port.mp4"
