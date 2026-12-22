@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
  * fade into the background so the hero text stays readable. Decorative.
  */
 
-const FRAMES = Array.from({ length: 18 }, (_, i) => `/images/wall/${String(i + 1).padStart(2, "0")}.webp`);
+const FRAMES = Array.from({ length: 48 }, (_, i) => `/images/wall/${String(i + 1).padStart(2, "0")}.webp`);
 const COLS = 22;
 const ROWS = 3;
 const STEP = 360 / COLS;
@@ -129,9 +129,7 @@ export function HeroWall() {
     >
       <div ref={drumRef} className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
         {Array.from({ length: COLS * ROWS }, (_, i) => {
-          const col = Math.floor(i / ROWS);
-          const row = i % ROWS;
-          const src = FRAMES[(col * 5 + row * 7) % FRAMES.length]!;
+          const src = FRAMES[(i * 11) % FRAMES.length]!;
           return (
             <div
               key={i}
