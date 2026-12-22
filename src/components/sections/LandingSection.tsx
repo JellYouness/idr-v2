@@ -39,7 +39,7 @@ export function LandingSection({ site }: LandingSectionProps) {
             </p>
           </div>
           <div style={delay(160)} className="intro-rise absolute right-0 top-8 md:top-12">
-            <HeroNav />
+            <HeroNav email={site.email} linkedinHref={site.linkedinHref} />
           </div>
         </div>
 

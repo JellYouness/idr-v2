@@ -72,6 +72,10 @@ export function SectionSideNav() {
     return i < 0 ? 0 : i;
   }, [activeId]);
 
+  // The hero has its own menu, and on short screens this label would cover
+  // the end of the contact line.
+  if (activeId === "top") return null;
+
   const item = NAV_ITEMS[activeIndex];
   const part = `P/${String(activeIndex + 1).padStart(2, "0")}`;
   const isDark = item.surface === "dark";

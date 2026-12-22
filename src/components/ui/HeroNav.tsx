@@ -1,15 +1,26 @@
-const LINKS = [
+import { MobileMenu } from "@/components/ui/MobileMenu";
+import type { NavLink } from "@/lib/types";
+
+const LINKS: NavLink[] = [
   { href: "#work", label: "Work" },
   { href: "#about", label: "About" },
   { href: "#resume", label: "Resume" },
   { href: "#contact", label: "Contact" },
 ];
 
-/** Small menu at the top of the hero. On hover the word rolls up to its copy. */
-export function HeroNav({ className = "" }: { className?: string }) {
+type HeroNavProps = { email: string; linkedinHref: string };
+
+/**
+ * Menu at the top of the hero: a row of links from tablets up, where the word
+ * rolls to its copy on hover, and a single Menu button on phones.
+ */
+export function HeroNav({ email, linkedinHref }: HeroNavProps) {
   return (
-    <nav aria-label="Main" className={className}>
-      <ul className="-my-3 -mr-1.5 flex gap-1 text-sm font-semibold uppercase leading-none tracking-wide md:gap-2 md:text-base">
+    <nav aria-label="Main">
+      <div className="md:hidden">
+        <MobileMenu links={LINKS} email={email} linkedinHref={linkedinHref} />
+      </div>
+      <ul className="-my-3 -mr-1.5 hidden gap-2 text-base font-semibold uppercase leading-none tracking-wide md:flex">
         {LINKS.map(({ href, label }) => (
           <li key={href}>
             <a href={href} className="hero-nav-link">

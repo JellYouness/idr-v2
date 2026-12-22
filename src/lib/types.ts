@@ -10,8 +10,18 @@ export type SkillToolId =
 export interface TitleClip {
   title: string;
   year: string;
+  /** Small silent loop shown inside the title */
   src: string;
   poster: string;
+  /** Larger version with sound, opened on click */
+  full: string;
+  /** Width divided by height of the larger version */
+  ratio: number;
+}
+
+export interface NavLink {
+  href: string;
+  label: string;
 }
 
 export interface SkillItem {
