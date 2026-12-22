@@ -97,9 +97,8 @@ export interface HeroContent {
 }
 
 export interface IntroContent extends HeroContent {
-  portraitSrc: string;
-  /** Portrait shown on phones/tablets (below the lg breakpoint) */
-  portraitMobileSrc: string;
+  /** Pictures printed on the portrait badge: both sides and the strap */
+  badge: { front: string; back: string; strap: string };
   portraitAlt: string;
   /** Headline figure under the role line, e.g. 100+ projects */
   stat: { value: string; label: string };

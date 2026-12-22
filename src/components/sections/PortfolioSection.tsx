@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
-import { ProjectCarousel } from "@/components/ui/ProjectCarousel";
+import { ProjectWall } from "@/components/ui/ProjectWall";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import type { PortfolioSectionContent } from "@/lib/types";
 import type { SiteMeta } from "@/lib/types";
@@ -35,8 +35,8 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
 
       </Container>
 
-      {/* Full width, so the row can bend off both edges */}
-      <ProjectCarousel clips={content.clips} />
+      {/* Full width, so the wall can fade out at both edges */}
+      <ProjectWall clips={content.clips} />
 
       <Container>
         <div data-reveal className="mt-20 lg:mt-28">

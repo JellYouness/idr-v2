@@ -1,7 +1,7 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
+import { ProfileBadge } from "@/components/ui/ProfileBadge";
 import { ScrubText } from "@/components/ui/ScrubText";
 import type { IntroContent, SiteMeta } from "@/lib/types";
 
@@ -29,21 +29,6 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
   );
 }
 
-function Portrait({ intro, className }: { intro: IntroContent; className: string }) {
-  return (
-    <div className={`relative aspect-[4/5] w-full overflow-hidden bg-[#e4e4e4] ${className}`}>
-      <Image
-        src={intro.portraitSrc}
-        alt={intro.portraitAlt}
-        fill
-        sizes="(min-width: 1024px) 38vw, 92vw"
-        data-parallax-img
-        className="object-contain object-bottom"
-      />
-    </div>
-  );
-}
-
 export function IntroSection({ intro, site }: IntroSectionProps) {
   return (
     <Section id="about" ariaLabelledby="intro-headline" tone="light">
@@ -65,7 +50,8 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
               <span className="text-muted-light">{intro.stat.label}</span>
             </p>
 
-            <Portrait intro={intro} className="mt-8 lg:hidden" />
+            {/* Phones: hangs off a line, edge to edge so it has room to swing */}
+            <ProfileBadge {...intro.badge} alt={intro.portraitAlt} className="mt-8 border-t border-border lg:hidden" />
 
             <div data-scrub-group className="mt-8 flex flex-col gap-5 border-t border-border pt-8 text-lg leading-relaxed text-foreground sm:text-xl">
               <ScrubText text={intro.title} />
@@ -86,9 +72,9 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
             </dl>
           </div>
 
-          {/* Right: portrait, then contact */}
+          {/* Right: portrait badge, then contact */}
           <div data-reveal style={{ "--delay": "120ms" } as React.CSSProperties} className="flex flex-col">
-            <Portrait intro={intro} className="hidden lg:block" />
+            <ProfileBadge {...intro.badge} alt={intro.portraitAlt} className="hidden lg:block" />
 
             <p className={`${labelClass} lg:mt-8`}>Contact</p>
             <a

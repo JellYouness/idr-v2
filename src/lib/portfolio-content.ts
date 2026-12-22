@@ -65,8 +65,11 @@ export const heroContent: HeroContent = {
 
 export const introContent: IntroContent = {
   ...heroContent,
-  portraitSrc: "/images/hero.png",
-  portraitMobileSrc: "/images/hero-mobile.webp",
+  badge: {
+    front: "/images/badge-front.webp",
+    back: "/images/badge-back.webp",
+    strap: "/images/badge-strap.webp",
+  },
   portraitAlt: "Portrait of Idrissi Oussama",
   stat: { value: "100+", label: "projects since 2020" },
   facts: [
