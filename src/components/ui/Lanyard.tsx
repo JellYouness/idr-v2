@@ -1350,9 +1350,9 @@ const Lanyard = ({
     };
 
     const setCursor = (value: string) => {
-      if (value) canvas.dataset.cursor = 'drag';
+      if (value) canvas.dataset.cursor = 'grab';
       else delete canvas.dataset.cursor;
-      // The custom cursor draws its own ring; others get the usual hand.
+      // The custom cursor draws its own; others get the usual hand.
       if (!document.documentElement.classList.contains('has-custom-cursor')) canvas.style.cursor = value;
     };
 

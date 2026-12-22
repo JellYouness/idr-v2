@@ -118,6 +118,7 @@ strong {
 }
 
 .custom-cursor {
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   top: 0;
   left: 0;
@@ -126,6 +127,18 @@ strong {
   mix-blend-mode: difference;
   will-change: transform;
   transition: opacity 0.2s;
+}
+
+/* The words need their own solid colours */
+.custom-cursor:is(.is-play, .is-grab) {
+  mix-blend-mode: normal;
+}
+
+.custom-cursor-swell {
+  position: absolute;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--out);
 }
 
 .custom-cursor-dot {
@@ -137,6 +150,19 @@ strong {
   background: #fff;
 }
 
+.custom-cursor.is-link .custom-cursor-swell {
+  transform: scale(3.2);
+}
+
+.custom-cursor.is-down .custom-cursor-swell {
+  transform: scale(0.7);
+}
+
+.custom-cursor:is(.is-play, .is-grab, .is-ring, .is-compare) .custom-cursor-swell {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
 .custom-cursor-ring {
   position: absolute;
   width: 48px;
@@ -146,27 +172,61 @@ strong {
   stroke: #fff;
   stroke-width: 1.6px;
   opacity: 0;
-  transform: scale(0.5);
-  transition:
-    opacity 0.3s,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.4);
 }
 
-/* Over the projects ring, the before/after video and the badge the dot opens into a small arrow ring */
-.custom-cursor.is-drag .custom-cursor-ring {
+.custom-cursor-ring path {
+  opacity: 0;
+}
+
+.custom-cursor.is-compare .custom-cursor-ring path {
+  opacity: 1;
+}
+
+.custom-cursor:is(.is-ring, .is-compare) .custom-cursor-ring {
   opacity: 1;
   transform: scale(1);
 }
 
-.custom-cursor.is-drag .custom-cursor-dot {
+.custom-cursor-disc {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 1rem;
+  font-weight: 500;
   opacity: 0;
-  transform: scale(0.4);
+  transform: scale(0.1);
 }
 
-.custom-cursor-dot {
-  transition:
-    opacity 0.25s,
-    transform 0.3s;
+.custom-cursor:is(.is-play, .is-grab) .custom-cursor-disc {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The badge is mostly light, so its disc is dark */
+.custom-cursor.is-grab .custom-cursor-disc {
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.custom-cursor.is-down .custom-cursor-ring {
+  scale: 0.8;
+}
+
+.custom-cursor.is-down .custom-cursor-disc {
+  scale: 0.72;
+}
+
+.custom-cursor :is(.custom-cursor-ring, .custom-cursor-disc) {
+  transition-property: opacity, transform, scale;
+  transition-duration: 0.25s, 0.5s, 0.35s;
+  transition-timing-function: ease, var(--out), var(--out);
 }
 
 /* Hollow letters, used by the sliding line in the numbers band */
@@ -518,14 +578,14 @@ body {
   }
 }
 
-/* ---------- Projects ring and before/after (Projects section) ---------- */
+/* ---------- Projects row and before/after (Projects section) ---------- */
 .project-carousel {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.project-carousel-stage {
+.project-carousel-row {
   position: relative;
   width: 100%;
   overflow: clip;
@@ -533,48 +593,25 @@ body {
   user-select: none;
 }
 
-.project-carousel-3d {
+.project-carousel-card {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
-}
-
-.project-carousel-3d .project-carousel-3d {
-  top: 0;
-  left: 0;
-}
-
-.project-carousel-strip {
-  position: absolute;
   overflow: hidden;
-  backface-visibility: hidden;
+  opacity: 0.5;
+  transition: opacity 0.5s;
+  will-change: transform;
 }
 
-.project-carousel-strip img {
-  position: absolute;
-  top: 0;
-  max-width: none;
-  object-fit: cover;
+.project-carousel-card.is-lit {
+  opacity: 1;
 }
 
-.project-carousel-strip canvas {
-  position: absolute;
-  inset: 0;
+.project-carousel-card video {
   width: 100%;
   height: 100%;
-  opacity: 0;
-}
-
-/* Cards melt into the page the further back they are */
-.project-carousel-strip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-background);
-  opacity: var(--fade, 0);
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .project-carousel-caption {
@@ -582,6 +619,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
+  margin-top: 0.75rem;
   padding: 0.75rem 1.5rem;
 }
 

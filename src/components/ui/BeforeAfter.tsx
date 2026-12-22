@@ -136,7 +136,7 @@ export function BeforeAfter({ src, poster, title }: BeforeAfterProps) {
 
   return (
     <div className="relative">
-      <div ref={frameRef} data-cursor="drag" className="before-after">
+      <div ref={frameRef} data-cursor="compare" className="before-after">
         <video ref={videoRef} src={src} muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
         <canvas ref={canvasRef} width={1280} height={720} role="img" aria-label={`${title}, before and after editing`} />
         <span className="before-after-label left-4" style={{ opacity: "var(--before)" }}>

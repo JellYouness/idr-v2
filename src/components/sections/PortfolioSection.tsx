@@ -35,7 +35,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
 
       </Container>
 
-      {/* Full width, so the ring is never cut by the page margins */}
+      {/* Full width, so the row runs off both edges of the screen */}
       <ProjectCarousel clips={content.clips} />
 
       <Container>
