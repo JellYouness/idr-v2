@@ -1,12 +1,9 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { PortfolioPreviewVideo } from "@/components/ui/PortfolioPreviewVideo";
-import { ProjectRing } from "@/components/ui/ProjectRing";
-import { SkillIcon } from "@/components/ui/SkillIcon";
+import { BeforeAfter } from "@/components/ui/BeforeAfter";
+import { ProjectCarousel } from "@/components/ui/ProjectCarousel";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
-import { toolLabels } from "@/lib/portfolio-content";
 import type { PortfolioSectionContent } from "@/lib/types";
 import type { SiteMeta } from "@/lib/types";
 
@@ -16,6 +13,8 @@ type PortfolioSectionProps = {
 };
 
 export function PortfolioSection({ content, site }: PortfolioSectionProps) {
+  const { beforeAfter } = content;
+
   return (
     <Section id="work" ariaLabelledby="work-title" tone="light">
       <Container>
@@ -36,38 +35,16 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
 
       </Container>
 
-      {/* PC: projects on a turning ring. Full width so the arc can run off the edges. */}
-      <div data-scrub-zoom className="hidden overflow-x-clip lg:block">
-        <ProjectRing cards={content.cards} />
-      </div>
+      {/* Full width, so the row runs off both edges of the screen */}
+      <ProjectCarousel clips={content.clips} />
 
       <Container>
-        <div className="grid gap-8 md:grid-cols-3 lg:hidden">
-          {content.cards.map((card, index) => (
-            <article
-              key={card.title}
-              data-reveal
-              style={{ "--delay": `${index * 120}ms` } as CSSProperties}
-              className="flex flex-col bg-surface p-6 shadow-none"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-xl font-semibold text-foreground">
-                  {card.title}
-                </h3>
-                <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-light">
-                  <SkillIcon toolId={card.toolId} size={16} />
-                  {toolLabels[card.toolId]}
-                </span>
-              </div>
-              <div className="mt-5 aspect-3/4 w-full overflow-hidden bg-card-placeholder">
-                <PortfolioPreviewVideo
-                  src={card.videoSrc}
-                  poster={card.posterSrc}
-                  title={card.title}
-                />
-              </div>
-            </article>
-          ))}
+        <div data-reveal className="mt-20 lg:mt-28">
+          <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between md:gap-10">
+            <h3 className="text-3xl font-semibold text-foreground md:text-4xl">{beforeAfter.title}</h3>
+            <p className="max-w-md text-balance text-muted md:text-right">{beforeAfter.text}</p>
+          </div>
+          <BeforeAfter src={beforeAfter.src} poster={beforeAfter.poster} title={beforeAfter.title} />
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">

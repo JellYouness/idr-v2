@@ -6,6 +6,24 @@ export type SkillToolId =
   | "blender"
   | "davinci";
 
+/** A project: a small silent loop that opens large with sound */
+export interface Clip {
+  title: string;
+  year?: string;
+  /** Small silent loop shown on the page */
+  src: string;
+  poster: string;
+  /** Larger version with sound, opened on click */
+  full: string;
+  /** Width divided by height of the larger version */
+  ratio: number;
+}
+
+export interface NavLink {
+  href: string;
+  label: string;
+}
+
 export interface SkillItem {
   id: SkillToolId;
   label: string;
@@ -25,16 +43,6 @@ export interface ExperienceItem {
   subtitle: string;
   /** One or more body paragraphs */
   description: string[];
-}
-
-export interface PortfolioCard {
-  title: string;
-  toolId: SkillToolId;
-  /** Public path to preview video (e.g. /videos/clip.mp4) */
-  videoSrc: string;
-  /** Still frame shown before the video loads (e.g. /videos/posters/clip.webp) */
-  posterSrc: string;
-  subtitle?: string;
 }
 
 export interface GalleryItem {
@@ -89,9 +97,8 @@ export interface HeroContent {
 }
 
 export interface IntroContent extends HeroContent {
-  portraitSrc: string;
-  /** Portrait shown on phones/tablets (below the lg breakpoint) */
-  portraitMobileSrc: string;
+  /** Pictures printed on the portrait badge: both sides and the strap */
+  badge: { front: string; back: string; strap: string };
   portraitAlt: string;
   /** Headline figure under the role line, e.g. 100+ projects */
   stat: { value: string; label: string };
@@ -120,6 +127,12 @@ export interface ResumeContent {
 }
 
 export interface PortfolioSectionContent {
-  sectionLabel?: string;
-  cards: PortfolioCard[];
+  clips: Clip[];
+  beforeAfter: {
+    title: string;
+    text: string;
+    /** One video holding both versions: raw on top, edited below */
+    src: string;
+    poster: string;
+  };
 }

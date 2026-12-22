@@ -118,6 +118,7 @@ strong {
 }
 
 .custom-cursor {
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   top: 0;
   left: 0;
@@ -126,6 +127,18 @@ strong {
   mix-blend-mode: difference;
   will-change: transform;
   transition: opacity 0.2s;
+}
+
+/* The words need their own solid colours */
+.custom-cursor:is(.is-play, .is-grab) {
+  mix-blend-mode: normal;
+}
+
+.custom-cursor-swell {
+  position: absolute;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--out);
 }
 
 .custom-cursor-dot {
@@ -137,6 +150,19 @@ strong {
   background: #fff;
 }
 
+.custom-cursor.is-link .custom-cursor-swell {
+  transform: scale(3.2);
+}
+
+.custom-cursor.is-down .custom-cursor-swell {
+  transform: scale(0.7);
+}
+
+.custom-cursor:is(.is-play, .is-grab, .is-ring, .is-compare) .custom-cursor-swell {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
 .custom-cursor-ring {
   position: absolute;
   width: 48px;
@@ -146,27 +172,61 @@ strong {
   stroke: #fff;
   stroke-width: 1.6px;
   opacity: 0;
-  transform: scale(0.5);
-  transition:
-    opacity 0.3s,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.4);
 }
 
-/* Over the projects ring the dot opens into a small arrow ring */
-.custom-cursor.is-drag .custom-cursor-ring {
+.custom-cursor-ring path {
+  opacity: 0;
+}
+
+.custom-cursor.is-compare .custom-cursor-ring path {
+  opacity: 1;
+}
+
+.custom-cursor:is(.is-ring, .is-compare) .custom-cursor-ring {
   opacity: 1;
   transform: scale(1);
 }
 
-.custom-cursor.is-drag .custom-cursor-dot {
+.custom-cursor-disc {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 1rem;
+  font-weight: 500;
   opacity: 0;
-  transform: scale(0.4);
+  transform: scale(0.1);
 }
 
-.custom-cursor-dot {
-  transition:
-    opacity 0.25s,
-    transform 0.3s;
+.custom-cursor:is(.is-play, .is-grab) .custom-cursor-disc {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The badge is mostly light, so its disc is dark */
+.custom-cursor.is-grab .custom-cursor-disc {
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.custom-cursor.is-down .custom-cursor-ring {
+  scale: 0.8;
+}
+
+.custom-cursor.is-down .custom-cursor-disc {
+  scale: 0.72;
+}
+
+.custom-cursor :is(.custom-cursor-ring, .custom-cursor-disc) {
+  transition-property: opacity, transform, scale;
+  transition-duration: 0.25s, 0.5s, 0.35s;
+  transition-timing-function: ease, var(--out), var(--out);
 }
 
 /* Hollow letters, used by the sliding line in the numbers band */
@@ -214,6 +274,533 @@ body {
   --color-border: #d4d4d4;
   --color-card-placeholder: #1a1a1a;
   --color-button-fill: #ebebeb;
+}
+
+/* ---------- Hero menu (HeroNav) ---------- */
+.hero-nav-link {
+  display: block;
+  padding: 0.875rem 0.375rem;
+}
+
+.hero-nav-roll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.hero-nav-roll > span {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-nav-roll > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-nav-link:hover .hero-nav-roll > span {
+    transform: translateY(-100%);
+  }
+
+  .hero-nav-link:hover .hero-nav-roll > span + span {
+    transform: none;
+  }
+}
+
+/* ---------- Phone menu (MobileMenu) ---------- */
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.875rem -0.75rem;
+  padding: 0.875rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.menu-toggle-text {
+  display: grid;
+  justify-items: end;
+  overflow: hidden;
+}
+
+.menu-toggle-text > span {
+  grid-area: 1 / 1;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-toggle-text > span + span {
+  transform: translateY(110%);
+}
+
+.menu-toggle-icon {
+  width: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: none;
+  color: #0a0a0a;
+}
+
+.menu-sheet::backdrop {
+  background: none;
+}
+
+.menu-sheet-layer,
+.menu-sheet-panel {
+  position: absolute;
+  inset: 0;
+  transform: translateY(-101%);
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.menu-sheet-layer {
+  background: #737373;
+  transition-delay: 0.1s;
+}
+
+.menu-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow-y: auto;
+  padding: 7rem 1.5rem 2.5rem;
+  background: #f5f5f5;
+}
+
+.menu-sheet.is-open :is(.menu-sheet-layer, .menu-sheet-panel) {
+  transform: none;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-sheet.is-open .menu-sheet-panel {
+  transition-delay: 0.1s;
+}
+
+.menu-sheet-panel > .menu-toggle {
+  position: absolute;
+  top: 2rem;
+  right: 1.5rem;
+}
+
+.menu-sheet.is-open .menu-toggle-text > span {
+  transform: translateY(-110%);
+}
+
+.menu-sheet.is-open .menu-toggle-text > span + span {
+  transform: none;
+}
+
+.menu-sheet.is-open .menu-toggle-icon {
+  transform: rotate(225deg);
+}
+
+.menu-sheet-links a {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em;
+  font-size: min(19vw, 14dvh);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.menu-sheet-links span {
+  display: block;
+  transform: translateY(140%) rotate(10deg);
+  transform-origin: 0 100%;
+  transition: transform 0s 0.5s;
+}
+
+.menu-sheet.is-open .menu-sheet-links span {
+  transform: none;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.1s);
+}
+
+.menu-sheet-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.menu-sheet-foot a {
+  padding-block: 0.625rem;
+}
+
+.menu-sheet.is-open .menu-sheet-foot {
+  opacity: 1;
+  transition: opacity 0.6s 0.8s;
+}
+
+@media (min-width: 640px) {
+  .menu-sheet-panel {
+    padding-inline: 2.5rem;
+  }
+
+  .menu-sheet-panel > .menu-toggle {
+    right: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet *,
+  .menu-sheet.is-open * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------- Large player for a title clip (ClipPlayer) ---------- */
+.clip-player {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: #f5f5f5;
+  cursor: auto;
+  animation: fade-in 0.5s ease-out both;
+}
+
+/* The dialog sits above the custom cursor, so show the normal one */
+.has-custom-cursor .clip-player button {
+  cursor: pointer;
+}
+
+.clip-player::backdrop {
+  background: none;
+}
+
+.clip-player.is-closing {
+  background: transparent;
+  transition: background-color 0.6s ease-in 0.1s;
+}
+
+.clip-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 5rem;
+  padding-inline: 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  transition: opacity 0.25s;
+}
+
+.is-closing .clip-player-bar {
+  opacity: 0;
+}
+
+.clip-player-close {
+  margin-right: -0.75rem;
+  padding: 0.875rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.clip-player-frame {
+  position: fixed;
+  inset: 5rem 0 2rem;
+  width: min(100vw - 3rem, (100dvh - 7rem) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin: auto;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+
+.clip-player-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip-player-full {
+  transition: opacity 0.4s;
+}
+
+@media (min-width: 1024px) {
+  .clip-player-bar {
+    padding-inline: 3rem;
+  }
+
+  .clip-player-frame {
+    width: min(100vw - 6rem, (100dvh - 7rem) * var(--ratio));
+  }
+}
+
+/* ---------- Portrait badge (About section) ---------- */
+.profile-badge {
+  height: 34rem;
+  margin-inline: -1.5rem;
+}
+
+@media (min-width: 640px) {
+  .profile-badge {
+    margin-inline: -2.5rem;
+  }
+}
+
+/* On PC the strap comes down from the very top of the section */
+@media (min-width: 1024px) {
+  .profile-badge {
+    height: calc(38rem + var(--spacing-section));
+    margin: calc(-1 * var(--spacing-section)) -10rem 0 -3.5rem;
+  }
+}
+
+/* ---------- Projects row and before/after (Projects section) ---------- */
+.project-carousel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.project-carousel-row {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.project-carousel-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  opacity: 0.5;
+  transition: opacity 0.5s;
+  will-change: transform;
+}
+
+.project-carousel-card.is-lit {
+  opacity: 1;
+}
+
+.project-carousel-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.project-carousel-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.before-after {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #0a0a0a;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.has-custom-cursor .before-after {
+  cursor: none;
+}
+
+.before-after video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.before-after canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.before-after-label {
+  position: absolute;
+  top: 1rem;
+  padding: 0.375rem 0.75rem;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.before-after-line {
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  background: #fff;
+  outline: none;
+}
+
+.before-after-line svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  fill: rgb(0 0 0 / 0.45);
+  stroke: #fff;
+  stroke-width: 1.6px;
+  transition: opacity 0.25s;
+}
+
+.before-after-line svg path {
+  fill: none;
+}
+
+.before-after-line:focus-visible svg {
+  fill: #0a0a0a;
+  stroke-width: 3px;
+}
+
+/* The custom cursor's own ring takes the handle's place under the mouse */
+.has-custom-cursor .before-after:hover .before-after-line svg {
+  opacity: 0;
+}
+
+/* ---------- Hero title with project clips (HeroTitleReel) ---------- */
+.title-reel {
+  --card: 1.24em; /* 16:9 at capital height */
+  --card-gap: 0.1em;
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.title-reel-word {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin-left: -0.045em; /* the P's side bearing, so it lines up with the logo */
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  /* PORTFOLIO plus one open clip is 6em wide: fills the line */
+  font-size: calc(100cqi / 5.96);
+}
+
+.title-reel-slot {
+  position: relative;
+  flex-shrink: 0;
+  width: 0;
+  height: 0.7em;
+  margin-inline: 0;
+  /* hides the clip as the gap closes, but lets the caption show below */
+  clip-path: inset(-300% 0);
+  transition:
+    width 0.9s cubic-bezier(0.83, 0, 0.17, 1),
+    margin 0.9s cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+.title-reel-slot.is-open {
+  width: var(--card);
+  margin-inline: var(--card-gap);
+}
+
+.title-reel-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  text-align: left;
+  letter-spacing: inherit;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+/* Taller touch area than the clip itself */
+.title-reel-card::after {
+  content: "";
+  position: absolute;
+  inset: -1rem 0 -0.75rem;
+}
+
+.title-reel-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.title-reel-name svg {
+  display: inline-block;
+  height: 0.7em;
+  margin-right: 0.35em;
+  fill: currentColor;
+}
+
+.title-reel-card video {
+  display: block;
+  width: 100%;
+  height: 0.7em;
+  object-fit: cover;
+}
+
+.title-reel-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.title-reel-year {
+  display: none;
+  color: var(--color-muted);
+}
+
+@media (min-width: 768px) {
+  .title-reel {
+    margin-top: 2.5rem;
+  }
+
+  .title-reel-caption {
+    font-size: 0.8125rem;
+  }
+
+  .title-reel-year {
+    display: inline;
+  }
 }
 
 .section-tone-dark {

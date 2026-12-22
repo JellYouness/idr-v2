@@ -3,13 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A small dot that trails the mouse. Over the projects ring
- * (`data-cursor="drag"`) it opens into a small ring with a left/right arrow
- * that swings smoothly toward the way the mouse is moving. Buttons marked
- * `data-magnetic` lean toward the mouse as it comes near and settle back
- * when it leaves. Difference blending keeps the dot visible on light and
- * dark sections. Mouse users only, and never with reduced motion.
+ * A small dot that trails the mouse and stretches the way it moves. What it
+ * turns into depends on what is under it (`data-cursor`):
+ *   play     a disc that says Play (the middle project)
+ *   grab     a disc that says Grab, squeezed while held (the photo badge)
+ *   ring     an empty ring (the rest of the projects row)
+ *   compare  a ring with a two-way arrow (the before/after line)
+ * and over links and buttons it swells. Buttons marked `data-magnetic` lean
+ * toward the mouse as it comes near and settle back when it leaves.
+ * Difference blending keeps the dot visible on light and dark sections.
+ * Mouse users only, and never with reduced motion.
  */
+
+const LABELS: Record<string, string> = { play: "Play", grab: "Grab" };
 
 const MAGNET_REACH = 16; // px around a button where it starts to lean
 const MAGNET_PULL = 0.16; // share of the mouse's offset from the centre
@@ -19,9 +25,11 @@ type Magnet = { el: HTMLElement; x: number; y: number; gx: number; gy: number };
 
 export function CustomCursor() {
   const ref = useRef<HTMLDivElement>(null);
-  const arrowRef = useRef<SVGGElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [drag, setDrag] = useState(false);
+  const [mode, setMode] = useState("");
+  const [label, setLabel] = useState("");
+  const [down, setDown] = useState(false);
 
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)").matches;
@@ -35,8 +43,7 @@ export function CustomCursor() {
     let targetY = window.innerHeight / 2;
     let x = targetX;
     let y = targetY;
-    let angle = 0; // 0 points right, 180 points left
-    let goalAngle = 0;
+    let stretch = 0;
     let raf = 0;
 
     let magnets: Magnet[] = [];
@@ -52,13 +59,14 @@ export function CustomCursor() {
     };
 
     const onMove = (e: PointerEvent) => {
-      const dx = e.clientX - targetX;
-      // Only a clear sideways move turns the arrow, so small wobbles don't.
-      if (Math.abs(dx) > 2) goalAngle = dx > 0 ? 0 : 180;
       targetX = e.clientX;
       targetY = e.clientY;
       const el = e.target as Element | null;
-      setDrag(!!el?.closest?.('[data-cursor="drag"]'));
+      const over = el?.closest?.<HTMLElement>("[data-cursor], a, button");
+      const next = over ? (over.dataset.cursor ?? "link") : "";
+      setMode(next);
+      // Kept while the disc closes, so the word doesn't vanish before it
+      if (LABELS[next]) setLabel(LABELS[next]);
       if (ref.current) ref.current.style.opacity = "1";
 
       // Only the button closest to the mouse leans, so neighbours never
@@ -95,11 +103,16 @@ export function CustomCursor() {
       }
     };
     const tick = () => {
-      x += (targetX - x) * 0.18;
-      y += (targetY - y) * 0.18;
-      angle += (goalAngle - angle) * 0.12;
+      const vx = (targetX - x) * 0.18;
+      const vy = (targetY - y) * 0.18;
+      x += vx;
+      y += vy;
+      stretch += (Math.min(Math.hypot(vx, vy) / 40, 0.7) - stretch) * 0.25;
       if (ref.current) ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      if (arrowRef.current) arrowRef.current.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+      if (dotRef.current) {
+        const turn = stretch > 0.01 ? Math.atan2(vy, vx) : 0;
+        dotRef.current.style.transform = `rotate(${turn.toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.5).toFixed(3)})`;
+      }
       for (const m of magnets) {
         if (Math.abs(m.gx - m.x) < 0.05 && Math.abs(m.gy - m.y) < 0.05) {
           if (m.x !== m.gx || m.y !== m.gy) {
@@ -116,11 +129,20 @@ export function CustomCursor() {
       raf = requestAnimationFrame(tick);
     };
 
+    const onDown = () => setDown(true);
+    const onUp = () => setDown(false);
+
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(raf);
       for (const m of magnets) m.el.style.translate = "";
@@ -131,14 +153,15 @@ export function CustomCursor() {
   if (!enabled) return null;
 
   return (
-    <div ref={ref} aria-hidden className={`custom-cursor ${drag ? "is-drag" : ""}`}>
-      <span className="custom-cursor-dot" />
+    <div ref={ref} aria-hidden className={`custom-cursor ${mode ? `is-${mode}` : ""} ${down ? "is-down" : ""}`}>
+      <span className="custom-cursor-swell">
+        <span ref={dotRef} className="custom-cursor-dot" />
+      </span>
       <svg className="custom-cursor-ring" viewBox="0 0 48 48">
         <circle cx="24" cy="24" r="23" />
-        <g ref={arrowRef} style={{ transformOrigin: "24px 24px" }}>
-          <path d="M16 24 H32 M27 19 L32 24 L27 29" />
-        </g>
+        <path d="M20 17L13 24L20 31M28 17L35 24L28 31" />
       </svg>
+      <span className="custom-cursor-disc">{label}</span>
     </div>
   );
 }

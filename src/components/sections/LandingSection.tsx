@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
-import { HeroTitleVideo } from "@/components/ui/HeroTitleVideo";
+import { HeroNav } from "@/components/ui/HeroNav";
+import { HeroTitleReel } from "@/components/ui/HeroTitleReel";
 import { RoleScramble } from "@/components/ui/RoleScramble";
+import { titleClips } from "@/lib/portfolio-content";
 import type { SiteMeta } from "@/lib/types";
 import { Container } from "../layout/Container";
 
@@ -16,11 +18,11 @@ export function LandingSection({ site }: LandingSectionProps) {
   return (
     <section
       id="top"
-      aria-labelledby="landing-portfolio-title"
-      className="section-tone-dark flex min-h-dvh flex-col bg-background text-foreground"
+      aria-labelledby="landing-title"
+      className="section-tone-dark flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
     >
-      <Container className="flex h-screen flex-col justify-center">
-        <div className="pt-8 md:pt-12">
+      <Container className="flex h-screen flex-col justify-center lg:px-12!">
+        <div className="relative pt-8 md:pt-12">
           <div className="flex flex-col gap-1.5 text-foreground">
             <Image
               src="/images/logo.png"
@@ -35,7 +37,9 @@ export function LandingSection({ site }: LandingSectionProps) {
             <p style={delay(90)} className="intro-rise text-lg font-semibold tracking-tight md:text-xl">
               {site.name}
             </p>
-            {/* <p className="text-base font-normal md:text-lg">{site.name}</p> */}
+          </div>
+          <div style={delay(160)} className="intro-rise absolute right-0 top-8 md:top-12">
+            <HeroNav email={site.email} linkedinHref={site.linkedinHref} />
           </div>
         </div>
 
@@ -60,17 +64,7 @@ export function LandingSection({ site }: LandingSectionProps) {
                 ))}
               </p>
             </div>
-            <div style={delay(380)} className="intro-wipe mt-6 md:mt-10">
-              <HeroTitleVideo
-                id="landing-portfolio-title"
-                src="/videos/port.mp4"
-                poster="/videos/port-poster.webp"
-                label="Portfolio"
-                width={1600}
-                height={366}
-                className="h-auto w-full object-contain object-left md:object-center"
-              />
-            </div>
+            <HeroTitleReel id="landing-title" text="Portfolio" clips={titleClips} />
           </div>
         </div>
       </Container>
