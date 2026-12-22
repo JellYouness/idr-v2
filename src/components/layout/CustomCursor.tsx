@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A small dot that trails the mouse. Over the badge
- * and the before/after video (`data-cursor="drag"`) it opens into a small ring with a left/right arrow
+ * A small dot that trails the mouse. Over the badge,
+ * the projects ring and the before/after video (`data-cursor="drag"`) it opens into a small ring with a left/right arrow
  * that swings smoothly toward the way the mouse is moving. Buttons marked
  * `data-magnetic` lean toward the mouse as it comes near and settle back
  * when it leaves. Difference blending keeps the dot visible on light and

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
-import { ProjectWall } from "@/components/ui/ProjectWall";
+import { ProjectCarousel } from "@/components/ui/ProjectCarousel";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import type { PortfolioSectionContent } from "@/lib/types";
 import type { SiteMeta } from "@/lib/types";
@@ -35,8 +35,8 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
 
       </Container>
 
-      {/* Full width, so the wall can fade out at both edges */}
-      <ProjectWall clips={content.clips} />
+      {/* Full width, so the ring is never cut by the page margins */}
+      <ProjectCarousel clips={content.clips} />
 
       <Container>
         <div data-reveal className="mt-20 lg:mt-28">
