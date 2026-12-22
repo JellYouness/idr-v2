@@ -216,13 +216,46 @@ body {
   --color-button-fill: #ebebeb;
 }
 
+/* ---------- Hero menu (HeroNav) ---------- */
+.hero-nav-link {
+  display: block;
+  padding: 0.875rem 0.375rem;
+}
+
+.hero-nav-roll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.hero-nav-roll > span {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-nav-roll > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-nav-link:hover .hero-nav-roll > span {
+    transform: translateY(-100%);
+  }
+
+  .hero-nav-link:hover .hero-nav-roll > span + span {
+    transform: none;
+  }
+}
+
 /* ---------- Hero title with project clips (HeroTitleReel) ---------- */
 .title-reel {
   --card: 1.24em; /* 16:9 at capital height */
   --card-gap: 0.1em;
   container-type: inline-size;
   margin-top: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -232,9 +265,9 @@ body {
   width: max-content;
   margin-left: -0.045em; /* the P's side bearing, so it lines up with the logo */
   white-space: nowrap;
-  letter-spacing: -0.03em;
-  /* PORTFOLIO plus one open clip is 6.29em wide: fills the line */
-  font-size: calc(100cqi / 6.25);
+  letter-spacing: -0.04em;
+  /* PORTFOLIO plus one open clip is 6em wide: fills the line */
+  font-size: calc(100cqi / 5.96);
 }
 
 .title-reel-slot {

@@ -43,12 +43,12 @@ export const siteMeta: SiteMeta = {
 };
 
 export const titleClips: TitleClip[] = [
-  { title: "Going viral", year: "2025", src: "/videos/title/going-viral.mp4", poster: "/videos/title/going-viral.webp" },
-  { title: "Black Friday", year: "2025", src: "/videos/title/black-friday.mp4", poster: "/videos/title/black-friday.webp" },
-  { title: "Who am I", year: "2025", src: "/videos/title/who-am-i.mp4", poster: "/videos/title/who-am-i.webp" },
-  { title: "YouTube edit", year: "2025", src: "/videos/title/youtube-edit.mp4", poster: "/videos/title/youtube-edit.webp" },
-  { title: "Landify", year: "2025", src: "/videos/title/landify.mp4", poster: "/videos/title/landify.webp" },
-  { title: "Motion design", year: "2025", src: "/videos/title/motion-graphics.mp4", poster: "/videos/title/motion-graphics.webp" },
+  { title: "Ronaldo", year: "2025", src: "/videos/title/ronaldo.mp4", poster: "/videos/title/ronaldo.webp" },
+  { title: "Like a dream", year: "2026", src: "/videos/title/like-a-dream.mp4", poster: "/videos/title/like-a-dream.webp" },
+  { title: "MrBeast", year: "2025", src: "/videos/title/mrbeast.mp4", poster: "/videos/title/mrbeast.webp" },
+  { title: "MPF signature", year: "2026", src: "/videos/title/mpf-signature.mp4", poster: "/videos/title/mpf-signature.webp" },
+  { title: "Clinic ad", year: "2026", src: "/videos/title/clinic.mp4", poster: "/videos/title/clinic.webp" },
+  { title: "Prince", year: "2025", src: "/videos/title/prince.mp4", poster: "/videos/title/prince.webp" },
 ];
 
 export const heroContent: HeroContent = {

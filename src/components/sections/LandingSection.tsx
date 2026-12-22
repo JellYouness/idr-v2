@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
+import { HeroNav } from "@/components/ui/HeroNav";
 import { HeroTitleReel } from "@/components/ui/HeroTitleReel";
 import { RoleScramble } from "@/components/ui/RoleScramble";
 import { titleClips } from "@/lib/portfolio-content";
@@ -21,7 +22,7 @@ export function LandingSection({ site }: LandingSectionProps) {
       className="section-tone-dark flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
     >
       <Container className="flex h-screen flex-col justify-center lg:px-12!">
-        <div className="pt-8 md:pt-12">
+        <div className="relative pt-8 md:pt-12">
           <div className="flex flex-col gap-1.5 text-foreground">
             <Image
               src="/images/logo.png"
@@ -36,7 +37,9 @@ export function LandingSection({ site }: LandingSectionProps) {
             <p style={delay(90)} className="intro-rise text-lg font-semibold tracking-tight md:text-xl">
               {site.name}
             </p>
-            {/* <p className="text-base font-normal md:text-lg">{site.name}</p> */}
+          </div>
+          <div style={delay(160)} className="intro-rise absolute right-0 top-8 md:top-12">
+            <HeroNav />
           </div>
         </div>
 
