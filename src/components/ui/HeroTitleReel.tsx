@@ -6,14 +6,14 @@ import type { Clip } from "@/lib/types";
 
 /**
  * One word set very large, with a project clip sitting between two letters.
- * Every few seconds that gap closes while another opens elsewhere in the word
+ * Every two seconds that gap closes while another opens elsewhere in the word
  * with the next project, so the line keeps its total width. Slots are numbered
  * by the letter they follow. A click opens the clip large, with sound; the
  * turns wait while the mouse or keyboard focus is on a clip. The font size in globals.css is fitted to
  * "PORTFOLIO"; another word needs its own ratio.
  */
 
-const HOLD_MS = 3600;
+const HOLD_MS = 2000; // from one change to the next, including the 0.6s move
 const LETTER_STAGGER_MS = 45;
 
 type HeroTitleReelProps = { id?: string; text: string; clips: Clip[] };
@@ -66,7 +66,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const at = (t: number): Turn => ({ slot: SLOTS[t % SLOTS.length]!, clip: t % clips.length });
   const current = at(turn);
   const leaving = turn > 0 ? at(turn - 1) : null;
-  const next = clips[(turn + 1) % clips.length]!;
+  const upcoming = [1, 2].map((ahead) => clips[(turn + ahead) % clips.length]!);
 
   return (
     <>
@@ -133,8 +133,10 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
             );
           })}
         </span>
-        {/* Fetch the next clip ahead of its turn */}
-        {started ? <video key={next.src} src={next.src} preload="auto" muted hidden /> : null}
+        {/* Fetch the next two clips ahead of their turn */}
+        {started
+          ? upcoming.map((clip) => <video key={clip.src} src={clip.src} preload="auto" muted hidden />)
+          : null}
       </h1>
       {player ? <ClipPlayer clip={player.clip} origin={player.origin} onClosed={closePlayer} /> : null}
     </>
