@@ -26,7 +26,7 @@ export function LandingSection({ site }: LandingSectionProps) {
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-background)_0%,transparent_20%,transparent_42%,var(--color-background)_72%)]"
       />
-      <Container className="relative flex h-screen flex-col justify-center">
+      <Container className="pointer-events-none relative flex h-screen flex-col justify-center [&_a]:pointer-events-auto">
         <div className="pt-8 md:pt-12">
           <div className="flex flex-col gap-1.5 text-foreground">
             <Image
