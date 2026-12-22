@@ -21,6 +21,12 @@ export const toolLabels: Record<SkillToolId, string> = {
   davinci: "DaVinci Resolve",
 };
 
+const sticker = (id: SkillToolId, file: string) => ({
+  name: toolLabels[id],
+  front: `/icons/stickers/${file}.webp`,
+  back: `/icons/stickers/${file}-back.webp`,
+});
+
 export const siteMeta: SiteMeta = {
   name: "Idrissi Oussama",
   roleLine: "Video editor  /  Motion designer  /  3D artist",
@@ -72,6 +78,17 @@ export const introContent: IntroContent = {
   },
   portraitAlt: "Portrait of Idrissi Oussama",
   stat: { value: "100+", label: "projects since 2020" },
+  stickers: {
+    text: "Click my tools",
+    items: [
+      sticker("premiere", "premiere-pro"),
+      sticker("after-effects", "after-effects"),
+      sticker("davinci", "davinci-resolve"),
+      sticker("blender", "blender"),
+      sticker("photoshop", "photoshop"),
+      sticker("illustrator", "illustrator"),
+    ],
+  },
   facts: [
     { label: "Editing", value: "Premiere Pro · DaVinci Resolve" },
     { label: "Motion & 3D", value: "After Effects · Blender" },
@@ -191,17 +208,9 @@ export const resumeContent: ResumeContent = {
 
 export const portfolioSectionContent: PortfolioSectionContent = {
   clips: [
-    { title: "Ronaldo", year: "2025", src: "/videos/work/ronaldo.mp4", poster: "/videos/work/ronaldo.webp", full: "/videos/title/ronaldo-full.mp4", ratio: 16 / 9 },
-    { title: "Like a dream", year: "2026", src: "/videos/work/like-a-dream.mp4", poster: "/videos/work/like-a-dream.webp", full: "/videos/title/like-a-dream-full.mp4", ratio: 9 / 16 },
     { title: "3D product animation", src: "/videos/work/3d.mp4", poster: "/videos/work/3d.webp", full: "/videos/3d.mp4", ratio: 9 / 16 },
-    { title: "MrBeast", year: "2025", src: "/videos/work/mrbeast.mp4", poster: "/videos/work/mrbeast.webp", full: "/videos/title/mrbeast-full.mp4", ratio: 16 / 9 },
-    { title: "Perfume ad", year: "2026", src: "/videos/work/perfume-ad.mp4", poster: "/videos/work/perfume-ad.webp", full: "/videos/title/perfume-ad-full.mp4", ratio: 9 / 16 },
-    { title: "MPF signature", year: "2026", src: "/videos/work/mpf-signature.mp4", poster: "/videos/work/mpf-signature.webp", full: "/videos/title/mpf-signature-full.mp4", ratio: 1280 / 534 },
-    { title: "UGC ad", src: "/videos/work/ugc.mp4", poster: "/videos/work/ugc.webp", full: "/videos/ugc_1.mp4", ratio: 9 / 16 },
-    { title: "Mizkif", year: "2025", src: "/videos/work/mizkif.mp4", poster: "/videos/work/mizkif.webp", full: "/videos/title/mizkif-full.mp4", ratio: 16 / 9 },
-    { title: "Clinic ad", year: "2026", src: "/videos/work/clinic.mp4", poster: "/videos/work/clinic.webp", full: "/videos/title/clinic-full.mp4", ratio: 9 / 16 },
-    { title: "Prince", year: "2025", src: "/videos/work/prince.mp4", poster: "/videos/work/prince.webp", full: "/videos/title/prince-full.mp4", ratio: 16 / 9 },
     { title: "Motion graphics", src: "/videos/work/motion-graphics.mp4", poster: "/videos/work/motion-graphics.webp", full: "/videos/Motion%20graphic.mp4", ratio: 9 / 16 },
+    { title: "UGC ad", src: "/videos/work/ugc.mp4", poster: "/videos/work/ugc.webp", full: "/videos/ugc_1.mp4", ratio: 9 / 16 },
   ],
   beforeAfter: {
     title: "Before and after",

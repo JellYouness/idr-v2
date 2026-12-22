@@ -9,11 +9,12 @@ import type { Clip } from "@/lib/types";
  * Every two seconds that gap closes while another opens elsewhere in the word
  * with the next project, so the line keeps its total width. Slots are numbered
  * by the letter they follow. A click opens the clip large, with sound; the
- * turns wait while the mouse or keyboard focus is on a clip. The font size in globals.css is fitted to
+ * turns wait a moment while the mouse or keyboard focus is on a clip. The font size in globals.css is fitted to
  * "PORTFOLIO"; another word needs its own ratio.
  */
 
 const HOLD_MS = 2000; // from one change to the next, including the 0.6s move
+const WAIT_MS = 3000; // a clip under a mouse that has stopped moving waits this long at most
 const LETTER_STAGGER_MS = 45;
 
 type HeroTitleReelProps = { id?: string; text: string; clips: Clip[] };
@@ -31,7 +32,6 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const [turn, setTurn] = useState(0);
   const [started, setStarted] = useState(false);
   const [player, setPlayer] = useState<{ clip: Clip; origin: HTMLVideoElement } | null>(null);
-  const held = useRef(false); // mouse or focus on a clip
   const playerOpen = useRef(false);
 
   useEffect(() => {
@@ -43,11 +43,28 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
       visible = !!entry?.isIntersecting;
     });
     io.observe(root);
+    let lastInput = -Infinity;
+    const onInput = () => {
+      lastInput = performance.now();
+    };
+    root.addEventListener("pointermove", onInput, { passive: true });
+    root.addEventListener("focusin", onInput);
+    // Asked of the page each time, not remembered: a clip that closes under the
+    // mouse never reports that the mouse left, which would stop the turns.
+    const held = () =>
+      performance.now() - lastInput < WAIT_MS &&
+      !!root.querySelector(".title-reel-slot.is-open .title-reel-card:is(:hover, :focus-visible)");
+    let turnedAt = performance.now();
     const timer = window.setInterval(() => {
-      if (visible && !document.hidden && !held.current && !playerOpen.current) setTurn((t) => t + 1);
-    }, HOLD_MS);
+      if (performance.now() - turnedAt < HOLD_MS) return;
+      if (!visible || document.hidden || playerOpen.current || held()) return;
+      turnedAt = performance.now();
+      setTurn((t) => t + 1);
+    }, 100);
     return () => {
       window.clearInterval(timer);
+      root.removeEventListener("pointermove", onInput);
+      root.removeEventListener("focusin", onInput);
       io.disconnect();
     };
   }, []);
@@ -93,18 +110,6 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
                       aria-label={`Play ${clip.title}`}
                       disabled={!open}
                       className="title-reel-card"
-                      onPointerEnter={(e) => {
-                        if (e.pointerType === "mouse") held.current = true;
-                      }}
-                      onPointerLeave={() => {
-                        held.current = false;
-                      }}
-                      onFocus={(e) => {
-                        if (e.currentTarget.matches(":focus-visible")) held.current = true;
-                      }}
-                      onBlur={() => {
-                        held.current = false;
-                      }}
                       onClick={(e) => openPlayer(e.currentTarget, clip)}
                     >
                       <video

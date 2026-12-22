@@ -102,6 +102,8 @@ export interface IntroContent extends HeroContent {
   portraitAlt: string;
   /** Headline figure under the role line, e.g. 100+ projects */
   stat: { value: string; label: string };
+  /** Large text that software stickers land on, in the order they come */
+  stickers: { text: string; items: { name: string; front: string; back: string }[] };
   /** Label / value rows under the paragraphs */
   facts: { label: string; value: string }[];
 }
