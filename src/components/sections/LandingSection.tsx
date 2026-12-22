@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
-import { HeroNameReel } from "@/components/ui/HeroNameReel";
+import { HeroTitleReel } from "@/components/ui/HeroTitleReel";
 import { RoleScramble } from "@/components/ui/RoleScramble";
 import { titleClips } from "@/lib/portfolio-content";
 import type { SiteMeta } from "@/lib/types";
@@ -61,7 +61,7 @@ export function LandingSection({ site }: LandingSectionProps) {
                 ))}
               </p>
             </div>
-            <HeroNameReel id="landing-title" name={site.name} clips={titleClips} />
+            <HeroTitleReel id="landing-title" text="Portfolio" clips={titleClips} />
           </div>
         </div>
       </Container>

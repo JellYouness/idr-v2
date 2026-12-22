@@ -216,8 +216,8 @@ body {
   --color-button-fill: #ebebeb;
 }
 
-/* ---------- Hero name with project clips (HeroNameReel) ---------- */
-.name-reel {
+/* ---------- Hero title with project clips (HeroTitleReel) ---------- */
+.title-reel {
   --card: 1.24em; /* 16:9 at capital height */
   --card-gap: 0.1em;
   container-type: inline-size;
@@ -226,22 +226,18 @@ body {
   line-height: 1;
 }
 
-.name-reel-word {
+.title-reel-word {
   display: flex;
   align-items: center;
   width: max-content;
-  margin-left: -0.045em; /* the I's side bearing, so it lines up with the logo */
+  margin-left: -0.045em; /* the P's side bearing, so it lines up with the logo */
   white-space: nowrap;
   letter-spacing: -0.03em;
-  /* phones: one word per line; the longer word plus a clip fills the width */
-  font-size: calc(100cqi / 5.98);
+  /* PORTFOLIO plus one open clip is 6.29em wide: fills the line */
+  font-size: calc(100cqi / 6.25);
 }
 
-.name-reel-word + .name-reel-word {
-  margin-top: 0.3em;
-}
-
-.name-reel-slot {
+.title-reel-slot {
   position: relative;
   flex-shrink: 0;
   width: 0;
@@ -254,12 +250,12 @@ body {
     margin 0.9s cubic-bezier(0.83, 0, 0.17, 1);
 }
 
-.name-reel-slot.is-open {
+.title-reel-slot.is-open {
   width: var(--card);
   margin-inline: var(--card-gap);
 }
 
-.name-reel-card {
+.title-reel-card {
   position: absolute;
   top: 0;
   left: 50%;
@@ -267,14 +263,14 @@ body {
   transform: translateX(-50%);
 }
 
-.name-reel-card video {
+.title-reel-card video {
   display: block;
   width: 100%;
   height: 0.7em;
   object-fit: cover;
 }
 
-.name-reel-caption {
+.title-reel-caption {
   display: flex;
   justify-content: space-between;
   margin-top: 0.5rem;
@@ -284,31 +280,21 @@ body {
   letter-spacing: 0.02em;
 }
 
-.name-reel-year {
+.title-reel-year {
   display: none;
   color: var(--color-muted);
 }
 
 @media (min-width: 768px) {
-  .name-reel {
-    display: flex;
+  .title-reel {
     margin-top: 2.5rem;
   }
 
-  .name-reel-word {
-    font-size: calc(100cqi / 9.2);
-  }
-
-  .name-reel-word + .name-reel-word {
-    margin-top: 0;
-    margin-left: 0.28em;
-  }
-
-  .name-reel-caption {
+  .title-reel-caption {
     font-size: 0.8125rem;
   }
 
-  .name-reel-year {
+  .title-reel-year {
     display: inline;
   }
 }

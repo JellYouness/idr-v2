@@ -6,7 +6,7 @@ export type SkillToolId =
   | "blender"
   | "davinci";
 
-/** A short clip shown inside the big name in the hero */
+/** A short clip shown inside the big hero title */
 export interface TitleClip {
   title: string;
   year: string;
