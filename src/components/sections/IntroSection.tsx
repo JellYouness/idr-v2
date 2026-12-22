@@ -3,6 +3,7 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { ProfileBadge } from "@/components/ui/ProfileBadge";
 import { ScrubText } from "@/components/ui/ScrubText";
+import { StickerText } from "@/components/ui/StickerText";
 import type { IntroContent, SiteMeta } from "@/lib/types";
 
 type IntroSectionProps = {
@@ -31,7 +32,7 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 
 export function IntroSection({ intro, site }: IntroSectionProps) {
   return (
-    <Section id="about" ariaLabelledby="intro-headline" tone="light">
+    <Section id="about" ariaLabelledby="intro-headline" tone="light" className="overflow-x-clip">
       <Container>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
           {/* Left: name, role, figure, story, facts */}
@@ -60,7 +61,11 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
               ))}
             </div>
 
-            <dl className="mt-10 grid grid-cols-[8.5rem_1fr] gap-x-6 gap-y-4 border-t border-border pt-8 sm:grid-cols-[10rem_1fr]">
+            <div className="@container mt-10 border-t border-border pt-10">
+              <StickerText text={intro.stickers.text} stickers={intro.stickers.items} />
+            </div>
+
+            <dl className="mt-10 grid grid-cols-[8.5rem_1fr] gap-x-6 gap-y-4 sm:grid-cols-[10rem_1fr]">
               {intro.facts.map((fact) => (
                 <div key={fact.label} className="contents">
                   <dt className={`${labelClass} pt-0.5`}>{fact.label}</dt>

@@ -48,11 +48,14 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
 
   // Same height for all, unless a wide clip would then be wider than the screen allows
   const row = useMemo(() => {
-    const gap = view.width < 640 ? 16 : 32;
     const widest = view.width * (view.width < 640 ? 0.84 : 0.6);
+    const widths = clips.map((clip) => Math.round(Math.min(view.height * clip.ratio, widest)));
+    // With few clips the gaps open up, so a clip only changes ends while off screen
+    const spare = view.width + Math.max(...widths) - widths.reduce((sum, width) => sum + width, 0);
+    const gap = Math.max(view.width < 640 ? 16 : 32, Math.ceil(spare / clips.length));
     let end = 0;
-    const items = clips.map((clip) => {
-      const width = Math.round(Math.min(view.height * clip.ratio, widest));
+    const items = clips.map((clip, i) => {
+      const width = widths[i]!;
       const center = end + width / 2;
       end += width + gap;
       return { width, height: Math.round(width / clip.ratio), center };
@@ -78,7 +81,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
     if (!root) return;
     const measure = () => {
       const width = root.clientWidth;
-      const height = Math.round(Math.min(window.innerHeight * 0.6, width < 640 ? width * 1.25 : 560));
+      const height = Math.round(Math.min(window.innerHeight * 0.7, width < 640 ? width * 1.25 : 720));
       // Phones change the window height while scrolling: ignore small changes
       setView((v) => (v.width === width && Math.abs(v.height - height) < 60 ? v : { width, height }));
     };

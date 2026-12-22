@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
  *   grab     a disc that says Grab, squeezed while held (the photo badge)
  *   ring     an empty ring (the rest of the projects row)
  *   compare  a ring with a two-way arrow (the before/after line)
+ *   sticker  nothing: a sticker is in hand instead (the tools text)
  * and over links and buttons it swells. Buttons marked `data-magnetic` lean
  * toward the mouse as it comes near and settle back when it leaves.
  * Difference blending keeps the dot visible on light and dark sections.
