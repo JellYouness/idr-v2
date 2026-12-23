@@ -60,6 +60,7 @@ export function CustomCursor() {
     };
 
     const onMove = (e: PointerEvent) => {
+      wake();
       targetX = e.clientX;
       targetY = e.clientY;
       const el = e.target as Element | null;
@@ -97,18 +98,23 @@ export function CustomCursor() {
       }
     };
     const onLeave = () => {
+      wake();
       if (ref.current) ref.current.style.opacity = "0";
       for (const m of magnets) {
         m.gx = 0;
         m.gy = 0;
       }
     };
+    // Runs only while something still has to move
     const tick = () => {
+      raf = 0;
+      let moving = false;
       const vx = (targetX - x) * 0.18;
       const vy = (targetY - y) * 0.18;
       x += vx;
       y += vy;
       stretch += (Math.min(Math.hypot(vx, vy) / 40, 0.7) - stretch) * 0.25;
+      if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.1 || stretch > 0.002) moving = true;
       if (ref.current) ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       if (dotRef.current) {
         const turn = stretch > 0.01 ? Math.atan2(vy, vx) : 0;
@@ -123,11 +129,15 @@ export function CustomCursor() {
           }
           continue;
         }
+        moving = true;
         m.x += (m.gx - m.x) * 0.14;
         m.y += (m.gy - m.y) * 0.14;
         m.el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
       }
-      raf = requestAnimationFrame(tick);
+      if (moving) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const onDown = () => setDown(true);
@@ -138,7 +148,7 @@ export function CustomCursor() {
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
-    raf = requestAnimationFrame(tick);
+    wake();
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);

@@ -28,7 +28,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             alt="Projects"
             width={1600}
             height={320}
-            sizes="100vw"
+            sizes="(min-width: 1024px) 50vw, 100vw"
               className={`block ${sectionTitleImageClassName}`}
           />
         </h2>

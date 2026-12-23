@@ -7,8 +7,12 @@ import { useEffect, useRef, useState } from "react";
 /**
  * The portrait as an ID badge on a strap: grab it to swing it, click it to
  * turn it over. The 3D code loads only when this badge is about to scroll
- * into view, so the copy hidden at the current screen size costs nothing.
+ * into view, so the copy hidden at the current screen size costs nothing. On
+ * tall screens it is near from the start: then it waits for the first scroll,
+ * or for the hero to have settled.
  */
+
+const SETTLE_MS = 2500;
 
 const Lanyard = dynamic(() => import("@/components/ui/Lanyard"), { ssr: false });
 
@@ -21,16 +25,29 @@ export function ProfileBadge({ front, back, strap, alt, className = "" }: Profil
 
   useEffect(() => {
     if (!ref.current) return;
+    let timer = 0;
+    const show = () => setNear(true);
+    const waitForLoad = () => {
+      timer = window.setTimeout(show, SETTLE_MS);
+    };
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        setNear(true);
+        if (window.scrollY > 0) return show();
+        window.addEventListener("scroll", show, { once: true, passive: true });
+        if (document.readyState === "complete") waitForLoad();
+        else window.addEventListener("load", waitForLoad, { once: true });
       },
       { rootMargin: "300px 0px" },
     );
     io.observe(ref.current);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", show);
+      window.removeEventListener("load", waitForLoad);
+    };
   }, []);
 
   return (

@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/videos/:path*", headers: longCache },
       { source: "/fonts/:path*", headers: longCache },
+      { source: "/icons/:path*", headers: longCache },
       { source: "/images/:path*", headers: longCache },
     ];
   },
