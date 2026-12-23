@@ -44,6 +44,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(-1);
   const [visible, setVisible] = useState(false);
+  const [near, setNear] = useState(false); // pictures wait until the row is close
   const [player, setPlayer] = useState<{ clip: Clip; origin: ClipOrigin } | null>(null);
 
   // Same height for all, unless a wide clip would then be wider than the screen allows
@@ -87,7 +88,19 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
     };
     const ro = new ResizeObserver(measure);
     ro.observe(root);
-    return () => ro.disconnect();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        setNear(true);
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    io.observe(root);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
   }, []);
 
   useIsoLayoutEffect(() => {
@@ -313,7 +326,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
                 videos.current[i] = el;
               }}
               src={c.src}
-              poster={c.poster}
+              poster={near ? c.poster : undefined}
               muted
               loop
               playsInline

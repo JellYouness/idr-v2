@@ -31,6 +31,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const rootRef = useRef<HTMLHeadingElement>(null);
   const [turn, setTurn] = useState(0);
   const [started, setStarted] = useState(false);
+  const [ready, setReady] = useState(false); // the first clip has arrived
   const [player, setPlayer] = useState<{ clip: Clip; origin: HTMLVideoElement } | null>(null);
   const playerOpen = useRef(false);
 
@@ -83,7 +84,8 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const at = (t: number): Turn => ({ slot: SLOTS[t % SLOTS.length]!, clip: t % clips.length });
   const current = at(turn);
   const leaving = turn > 0 ? at(turn - 1) : null;
-  const upcoming = [1, 2].map((ahead) => clips[(turn + ahead) % clips.length]!);
+  // The first clip gets the whole connection, then the next ones follow
+  const upcoming = (turn > 0 ? [1, 2] : ready ? [1] : []).map((ahead) => clips[(turn + ahead) % clips.length]!);
 
   return (
     <>
@@ -115,6 +117,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
                       <video
                         src={started ? clip.src : undefined}
                         poster={clip.poster}
+                        onCanPlayThrough={() => setReady(true)}
                         autoPlay
                         muted
                         loop
@@ -140,7 +143,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
         </span>
         {/* Fetch the next two clips ahead of their turn */}
         {started
-          ? upcoming.map((clip) => <video key={clip.src} src={clip.src} preload="auto" muted hidden />)
+          ? upcoming.map((clip) => <video key={clip.src} src={clip.src} poster={clip.poster} preload="auto" muted hidden />)
           : null}
       </h1>
       {player ? <ClipPlayer clip={player.clip} origin={player.origin} onClosed={closePlayer} /> : null}
