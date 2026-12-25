@@ -7,7 +7,9 @@ const longCache = [
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // The files in public/ are already small, so skip Vercel's image optimizer: it answers 402
+    // once the plan's monthly quota, shared by every project on the account, is used up.
+    unoptimized: true,
   },
   async headers() {
     return [
