@@ -21,12 +21,6 @@ export const toolLabels: Record<SkillToolId, string> = {
   davinci: "DaVinci Resolve",
 };
 
-const sticker = (id: SkillToolId, file: string) => ({
-  name: toolLabels[id],
-  front: `/icons/stickers/${file}.webp`,
-  back: `/icons/stickers/${file}-back.webp`,
-});
-
 export const siteMeta: SiteMeta = {
   name: "Idrissi Oussama",
   roleLine: "Video editor  /  Motion designer  /  3D artist",
@@ -79,17 +73,6 @@ export const introContent: IntroContent = {
   },
   portraitAlt: "Portrait of Idrissi Oussama",
   stat: { value: "100+", label: "projects since 2020" },
-  stickers: {
-    text: "Click my tools",
-    items: [
-      sticker("premiere", "premiere-pro"),
-      sticker("after-effects", "after-effects"),
-      sticker("davinci", "davinci-resolve"),
-      sticker("blender", "blender"),
-      sticker("photoshop", "photoshop"),
-      sticker("illustrator", "illustrator"),
-    ],
-  },
   facts: [
     { label: "Editing", value: "Premiere Pro · DaVinci Resolve" },
     { label: "Motion & 3D", value: "After Effects · Blender" },
