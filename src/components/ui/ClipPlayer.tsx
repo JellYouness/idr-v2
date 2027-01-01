@@ -122,7 +122,18 @@ export function ClipPlayer({ clip, origin, onClosed }: ClipPlayerProps) {
         className="clip-player-frame"
         style={{ "--ratio": clip.ratio } as React.CSSProperties}
       >
-        <video ref={previewRef} src={clip.src} poster={clip.poster} muted loop playsInline aria-hidden tabIndex={-1} />
+        {/* Gone once the full video has faded in, or its edge shows around it */}
+        <video
+          ref={previewRef}
+          src={clip.src}
+          poster={clip.poster}
+          muted
+          loop
+          playsInline
+          aria-hidden
+          tabIndex={-1}
+          style={showFull ? { visibility: "hidden", transition: "visibility 0s 0.6s" } : undefined}
+        />
         <video
           ref={fullRef}
           src={clip.full}

@@ -49,11 +49,12 @@ export const siteMeta: SiteMeta = {
 };
 
 export const titleClips: Clip[] = [
+  { title: "Showreel", year: "2026", src: "/videos/title/showreel.mp4", poster: "/videos/title/showreel.webp", full: "/videos/title/showreel-full.mp4", ratio: 16 / 9 },
   { title: "Ronaldo", year: "2025", src: "/videos/title/ronaldo.mp4", poster: "/videos/title/ronaldo.webp", full: "/videos/title/ronaldo-full.mp4", ratio: 16 / 9 },
   { title: "Like a dream", year: "2026", src: "/videos/title/like-a-dream.mp4", poster: "/videos/title/like-a-dream.webp", full: "/videos/title/like-a-dream-full.mp4", ratio: 9 / 16 },
-  { title: "Mizkif", year: "2025", src: "/videos/title/mizkif.mp4", poster: "/videos/title/mizkif.webp", full: "/videos/title/mizkif-full.mp4", ratio: 16 / 9 },
+  { title: "Save reminder", year: "2026", src: "/videos/title/save-reminder.mp4", poster: "/videos/title/save-reminder.webp", full: "/videos/title/save-reminder-full.mp4", ratio: 4 / 3 },
   { title: "MPF signature", year: "2026", src: "/videos/title/mpf-signature.mp4", poster: "/videos/title/mpf-signature.webp", full: "/videos/title/mpf-signature-full.mp4", ratio: 1280 / 534 },
-  { title: "Perfume ad", year: "2026", src: "/videos/title/perfume-ad.mp4", poster: "/videos/title/perfume-ad.webp", full: "/videos/title/perfume-ad-full.mp4", ratio: 9 / 16 },
+  { title: "Promo", year: "2026", src: "/videos/title/promo.mp4", poster: "/videos/title/promo.webp", full: "/videos/title/promo-full.mp4", ratio: 1 },
   { title: "MrBeast", year: "2025", src: "/videos/title/mrbeast.mp4", poster: "/videos/title/mrbeast.webp", full: "/videos/title/mrbeast-full.mp4", ratio: 16 / 9 },
   { title: "Clinic ad", year: "2026", src: "/videos/title/clinic.mp4", poster: "/videos/title/clinic.webp", full: "/videos/title/clinic-full.mp4", ratio: 9 / 16 },
   { title: "Prince", year: "2025", src: "/videos/title/prince.mp4", poster: "/videos/title/prince.webp", full: "/videos/title/prince-full.mp4", ratio: 16 / 9 },

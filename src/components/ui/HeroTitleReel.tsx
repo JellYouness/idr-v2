@@ -23,7 +23,7 @@ type Turn = { slot: number; clip: number };
 
 /**
  * Gaps to open in turn. Fixed, not random, so server and client agree. Seven
- * gaps for eight clips, so a project lands in a new place each round.
+ * gaps for nine clips, so a project lands in a new place each round.
  */
 const SLOTS = [3, 6, 1, 4, 7, 2, 5];
 
