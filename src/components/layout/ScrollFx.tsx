@@ -141,6 +141,19 @@ function setUp(gsap: typeof Gsap, ScrollTrigger: typeof ScrollTriggerPlugin) {
  */
 export function ScrollFx() {
   useEffect(() => {
+    let timer = 0;
+    const onLoad = () => {
+      timer = window.setTimeout(() => document.documentElement.classList.add("is-loaded"), 300);
+    };
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", onLoad);
+    };
+  }, []);
+
+  useEffect(() => {
     let gone = false;
     let tearDown: (() => void) | undefined;
     void Promise.all([import("gsap"), import("gsap/ScrollTrigger")])

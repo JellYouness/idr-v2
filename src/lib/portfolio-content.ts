@@ -43,15 +43,15 @@ export const siteMeta: SiteMeta = {
 };
 
 export const titleClips: Clip[] = [
-  { title: "Showreel", year: "2026", src: "/videos/title/showreel.mp4", poster: "/videos/title/showreel.webp", full: "/videos/title/showreel-full.mp4", ratio: 16 / 9 },
-  { title: "Ronaldo", year: "2025", src: "/videos/title/ronaldo.mp4", poster: "/videos/title/ronaldo.webp", full: "/videos/title/ronaldo-full.mp4", ratio: 16 / 9 },
-  { title: "Like a dream", year: "2026", src: "/videos/title/like-a-dream.mp4", poster: "/videos/title/like-a-dream.webp", full: "/videos/title/like-a-dream-full.mp4", ratio: 9 / 16 },
-  { title: "Save reminder", year: "2026", src: "/videos/title/save-reminder.mp4", poster: "/videos/title/save-reminder.webp", full: "/videos/title/save-reminder-full.mp4", ratio: 4 / 3 },
-  { title: "MPF signature", year: "2026", src: "/videos/title/mpf-signature.mp4", poster: "/videos/title/mpf-signature.webp", full: "/videos/title/mpf-signature-full.mp4", ratio: 1280 / 534 },
-  { title: "Promo", year: "2026", src: "/videos/title/promo.mp4", poster: "/videos/title/promo.webp", full: "/videos/title/promo-full.mp4", ratio: 1 },
-  { title: "MrBeast", year: "2025", src: "/videos/title/mrbeast.mp4", poster: "/videos/title/mrbeast.webp", full: "/videos/title/mrbeast-full.mp4", ratio: 16 / 9 },
-  { title: "Clinic ad", year: "2026", src: "/videos/title/clinic.mp4", poster: "/videos/title/clinic.webp", full: "/videos/title/clinic-full.mp4", ratio: 9 / 16 },
-  { title: "Prince", year: "2025", src: "/videos/title/prince.mp4", poster: "/videos/title/prince.webp", full: "/videos/title/prince-full.mp4", ratio: 16 / 9 },
+  { slug: "showreel", title: "Showreel", year: "2026", src: "/videos/title/showreel.mp4", poster: "/videos/title/showreel.webp", ratio: 16 / 9 },
+  { slug: "ronaldo", title: "Ronaldo", year: "2025", src: "/videos/title/ronaldo.mp4", poster: "/videos/title/ronaldo.webp", ratio: 16 / 9 },
+  { slug: "like-a-dream", title: "Like a dream", year: "2026", src: "/videos/title/like-a-dream.mp4", poster: "/videos/title/like-a-dream.webp", ratio: 9 / 16 },
+  { slug: "save-reminder", title: "Save reminder", year: "2026", src: "/videos/title/save-reminder.mp4", poster: "/videos/title/save-reminder.webp", ratio: 4 / 3 },
+  { slug: "mpf-signature", title: "MPF signature", year: "2026", src: "/videos/title/mpf-signature.mp4", poster: "/videos/title/mpf-signature.webp", ratio: 1280 / 534 },
+  { slug: "promo", title: "Promo", year: "2026", src: "/videos/title/promo.mp4", poster: "/videos/title/promo.webp", ratio: 1 },
+  { slug: "mrbeast", title: "MrBeast", year: "2025", src: "/videos/title/mrbeast.mp4", poster: "/videos/title/mrbeast.webp", ratio: 16 / 9 },
+  { slug: "clinic-ad", title: "Clinic ad", year: "2026", src: "/videos/title/clinic.mp4", poster: "/videos/title/clinic.webp", ratio: 9 / 16 },
+  { slug: "prince", title: "Prince", year: "2025", src: "/videos/title/prince.mp4", poster: "/videos/title/prince.webp", ratio: 16 / 9 },
 ];
 
 export const heroContent: HeroContent = {
@@ -192,9 +192,9 @@ export const resumeContent: ResumeContent = {
 
 export const portfolioSectionContent: PortfolioSectionContent = {
   clips: [
-    { title: "3D product animation", src: "/videos/work/3d.mp4", poster: "/videos/work/3d.webp", full: "/videos/3d.mp4", ratio: 9 / 16 },
-    { title: "Motion graphics", src: "/videos/work/motion-graphics.mp4", poster: "/videos/work/motion-graphics.webp", full: "/videos/Motion%20graphic.mp4", ratio: 9 / 16 },
-    { title: "UGC ad", src: "/videos/work/ugc.mp4", poster: "/videos/work/ugc.webp", full: "/videos/ugc_1.mp4", ratio: 9 / 16 },
+    { slug: "video-editing", title: "Video editing", src: "/videos/work/ugc.mp4", poster: "/videos/work/ugc.webp", ratio: 9 / 16 },
+    { slug: "motion-graphics", title: "Motion graphics", src: "/videos/work/motion-graphics.mp4", poster: "/videos/work/motion-graphics.webp", ratio: 9 / 16 },
+    { slug: "3d", title: "3D", src: "/videos/work/3d.mp4", poster: "/videos/work/3d.webp", ratio: 9 / 16 },
   ],
   beforeAfter: {
     title: "Before and after",

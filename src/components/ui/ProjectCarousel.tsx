@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ClipPlayer, type ClipOrigin } from "@/components/ui/ClipPlayer";
+import { markProjectClip, openProject } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
 /**
  * Projects in one endless row, each in its own shape: portrait clips stand
  * upright, landscape clips lie wide. Pictures slide inside their frames as the
  * row moves; the one in the middle shows its whole picture and plays. Drag,
- * swipe or use the arrow keys, click a side clip to bring it to the middle.
+ * swipe or use the arrow keys, click a side clip to bring it to the
+ * middle, and the middle one to see its page.
  */
 
 const PARALLAX = 0.12; // how far a picture slides, as a share of its frame
@@ -36,7 +37,6 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
     velocity: 0,
     target: 0,
     hover: false,
-    open: false,
     dragged: false,
     press: null as Press | null,
   });
@@ -45,7 +45,6 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
   const [hovered, setHovered] = useState(-1);
   const [visible, setVisible] = useState(false);
   const [near, setNear] = useState(false); // pictures wait until the row is close
-  const [player, setPlayer] = useState<{ clip: Clip; origin: ClipOrigin } | null>(null);
 
   // Same height for all, unless a wide clip would then be wider than the screen allows
   const row = useMemo(() => {
@@ -170,7 +169,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
     const rest = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (m.hover || m.open || m.press || document.hidden) return rest();
+        if (m.hover || m.press || document.hidden) return rest();
         m.target = nearest(m.target).at;
         const { index } = nearest(m.target);
         m.target += mod(row.items[(index + 1) % count]!.center - row.items[index]!.center, row.length);
@@ -198,7 +197,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
   }, [count, nearest, row, view.width]);
 
   // One clip plays at a time: the one under the mouse, else the middle one
-  const playing = visible && !player ? (hovered >= 0 ? hovered : active) : -1;
+  const playing = visible ? (hovered >= 0 ? hovered : active) : -1;
   useEffect(() => {
     const video = videos.current[playing];
     if (!video) return;
@@ -216,16 +215,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
   // Counted from where the row is heading, so quick key presses add up
   const step = (by: number) => goTo(mod(nearest(motion.current.target).index + by, count));
 
-  const open = (index: number) => {
-    const video = videos.current[index];
-    if (!video) return;
-    motion.current.open = true;
-    setPlayer({ clip: clips[index]!, origin: video });
-  };
-  const closePlayer = useCallback(() => {
-    motion.current.open = false;
-    setPlayer(null);
-  }, []);
+  const open = (index: number) => openProject(clips[index]!.slug, cards.current[index] ?? null);
 
   const onPointerMove = (e: React.PointerEvent) => {
     const m = motion.current;
@@ -317,7 +307,7 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
             }}
             aria-hidden
             data-index={i}
-            data-cursor={i === active ? "play" : "ring"}
+            data-cursor={i === active ? "view" : "ring"}
             className={`project-carousel-card ${i === active || i === hovered ? "is-lit" : ""}`}
             style={{ width: row.items[i]!.width, height: row.items[i]!.height }}
           >
@@ -337,16 +327,19 @@ export function ProjectCarousel({ clips }: ProjectCarouselProps) {
         ))}
       </div>
 
-      <button type="button" onClick={() => open(active)} aria-label={`Play ${clip.title}`} className="project-carousel-caption">
+      <a
+        href={`/work/${clip.slug}`}
+        aria-label={`${clip.title}, see the project`}
+        onClick={() => markProjectClip(cards.current[active] ?? null)}
+        className="project-carousel-caption"
+      >
         <span key={active} className="status-in text-xl font-medium text-foreground">
           {clip.title}
         </span>
         <span className="text-sm tabular-nums text-muted">
           {pad(active + 1)} / {pad(count)}
         </span>
-      </button>
-
-      {player ? <ClipPlayer clip={player.clip} origin={player.origin} onClosed={closePlayer} /> : null}
+      </a>
     </div>
   );
 }

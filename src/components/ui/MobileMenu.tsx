@@ -67,7 +67,10 @@ export function MobileMenu({ links, email, linkedinHref }: MobileMenuProps) {
     wasOpen.current = false;
     // Move while the sheet still covers the page, so it lifts off the section.
     document.documentElement.style.overflow = "";
-    if (goTo.current) {
+    if (goTo.current?.startsWith("/")) {
+      // The sections are on another page: leave with the sheet still down
+      window.location.assign(goTo.current);
+    } else if (goTo.current) {
       document.querySelector(goTo.current)?.scrollIntoView({ behavior: "instant" });
       history.pushState(null, "", goTo.current);
     }

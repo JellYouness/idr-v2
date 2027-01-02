@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ClipPlayer } from "@/components/ui/ClipPlayer";
+import { useEffect, useRef, useState } from "react";
+import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
 /**
  * One word set very large, with a project clip sitting between two letters.
  * Every two seconds that gap closes while another opens elsewhere in the word
  * with the next project, so the line keeps its total width. Slots are numbered
- * by the letter they follow. A click opens the clip large, with sound; the
- * turns wait a moment while the mouse or keyboard focus is on a clip. The font size in globals.css is fitted to
- * "PORTFOLIO"; another word needs its own ratio.
+ * by the letter they follow. A click leads to the project's page; the turns
+ * wait a moment while the mouse or keyboard focus is on a clip. The font size
+ * in globals.css is fitted to "PORTFOLIO"; another word needs its own ratio.
  */
 
 const HOLD_MS = 2000; // from one change to the next, including the 0.6s move
@@ -32,8 +32,6 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const [turn, setTurn] = useState(0);
   const [started, setStarted] = useState(false);
   const [ready, setReady] = useState(false); // the first clip has arrived
-  const [player, setPlayer] = useState<{ clip: Clip; origin: HTMLVideoElement } | null>(null);
-  const playerOpen = useRef(false);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -58,7 +56,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
     let turnedAt = performance.now();
     const timer = window.setInterval(() => {
       if (performance.now() - turnedAt < HOLD_MS) return;
-      if (!visible || document.hidden || playerOpen.current || held()) return;
+      if (!visible || document.hidden || held()) return;
       turnedAt = performance.now();
       setTurn((t) => t + 1);
     }, 100);
@@ -70,17 +68,6 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
     };
   }, []);
 
-  const openPlayer = (button: HTMLButtonElement, clip: Clip) => {
-    const origin = button.querySelector("video");
-    if (!origin) return;
-    playerOpen.current = true;
-    setPlayer({ clip, origin });
-  };
-  const closePlayer = useCallback(() => {
-    playerOpen.current = false;
-    setPlayer(null);
-  }, []);
-
   const at = (t: number): Turn => ({ slot: SLOTS[t % SLOTS.length]!, clip: t % clips.length });
   const current = at(turn);
   const leaving = turn > 0 ? at(turn - 1) : null;
@@ -88,8 +75,7 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
   const upcoming = (turn > 0 ? [1, 2] : ready ? [1] : []).map((ahead) => clips[(turn + ahead) % clips.length]!);
 
   return (
-    <>
-      <h1 ref={rootRef} id={id} aria-label={text} className="title-reel">
+    <h1 ref={rootRef} id={id} aria-label={text} className="title-reel">
         <span className="title-reel-word">
           {[...text.toUpperCase()].map((letter, slot) => {
             const open = slot === current.slot;
@@ -106,13 +92,13 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
                 </span>
                 <span className={`title-reel-slot ${open ? "is-open" : ""}`}>
                   {clip ? (
-                    <button
+                    <a
                       key={clip.src}
-                      type="button"
-                      aria-label={`Play ${clip.title}`}
-                      disabled={!open}
+                      href={`/work/${clip.slug}`}
+                      aria-label={`${clip.title}, see the project`}
+                      inert={!open}
                       className="title-reel-card"
-                      onClick={(e) => openPlayer(e.currentTarget, clip)}
+                      onClick={(e) => markProjectClip(e.currentTarget.querySelector("video"))}
                     >
                       <video
                         src={started ? clip.src : undefined}
@@ -127,14 +113,11 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
                       />
                       <span className="title-reel-caption">
                         <span className="title-reel-name">
-                          <svg viewBox="0 0 8 10" aria-hidden>
-                            <path d="M0 0L8 5L0 10Z" />
-                          </svg>
                           {clip.title}
                         </span>
                         <span className="title-reel-year">{clip.year}</span>
                       </span>
-                    </button>
+                    </a>
                   ) : null}
                 </span>
               </span>
@@ -145,8 +128,6 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
         {started
           ? upcoming.map((clip) => <video key={clip.src} src={clip.src} poster={clip.poster} preload="auto" muted hidden />)
           : null}
-      </h1>
-      {player ? <ClipPlayer clip={player.clip} origin={player.origin} onClosed={closePlayer} /> : null}
-    </>
+    </h1>
   );
 }

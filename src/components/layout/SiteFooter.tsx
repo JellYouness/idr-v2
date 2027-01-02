@@ -5,6 +5,15 @@ type SiteFooterProps = {
   site: SiteMeta;
 };
 
+const SECTIONS = [
+  { id: "top", label: "Top" },
+  { id: "about", label: "About" },
+  { id: "services", label: "Services" },
+  { id: "work", label: "Work" },
+  { id: "resume", label: "Resume" },
+  { id: "contact", label: "Contact" },
+];
+
 export function SiteFooter({ site }: SiteFooterProps) {
   const year = new Date().getFullYear();
 
@@ -26,24 +35,11 @@ export function SiteFooter({ site }: SiteFooterProps) {
             aria-label="Footer"
             className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm"
           >
-            <a className="text-muted underline-offset-4 hover:underline" href="#top">
-              Top
-            </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#about">
-              About
-            </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#services">
-              Services
-            </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#work">
-              Work
-            </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#resume">
-              Resume
-            </a>
-            <a className="text-muted underline-offset-4 hover:underline" href="#contact">
-              Contact
-            </a>
+            {SECTIONS.map(({ id, label }) => (
+              <a key={id} className="text-muted underline-offset-4 hover:underline" href={`/#${id}`}>
+                {label}
+              </a>
+            ))}
             <a
               className="text-muted underline-offset-4 hover:underline"
               href={`mailto:${site.email}`}

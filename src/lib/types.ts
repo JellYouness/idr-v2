@@ -6,17 +6,42 @@ export type SkillToolId =
   | "blender"
   | "davinci";
 
-/** A project: a small silent loop that opens large with sound */
+/** A project on the home page: a small silent loop that leads to its page */
 export interface Clip {
+  /** Its page: /work/<slug> */
+  slug: string;
   title: string;
   year?: string;
-  /** Small silent loop shown on the page */
   src: string;
   poster: string;
-  /** Larger version with sound, opened on click */
-  full: string;
-  /** Width divided by height of the larger version */
+  /** Width divided by height of the full video */
   ratio: number;
+}
+
+/** A project's own page */
+export interface Project {
+  slug: string;
+  /** Name its files start with, when that isn't the slug */
+  media?: string;
+  title: string;
+  kind: string;
+  year?: string;
+  about: string;
+  info: { label: string; value: string }[];
+  /** The whole video, with sound */
+  video: string;
+  ratio: number;
+  /** The first sits under the video, the others under the loops */
+  notes: { title: string; text: string }[];
+  heroes: number;
+  loops: number;
+  /** Which loop stands for it on a card, when not the first */
+  card?: number;
+}
+
+/** A kind of work, with the projects that belong to it */
+export interface Case extends Project {
+  includes: string[];
 }
 
 export interface NavLink {

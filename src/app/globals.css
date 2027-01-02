@@ -22,7 +22,9 @@
   --spacing-section: clamp(3.5rem, 8vw, 6rem);
 }
 
-html {
+/* Only once the page has loaded (ScrollFx): coming from another page to a
+   section, the slow scroll would be cut short on the way. */
+html.is-loaded {
   scroll-behavior: smooth;
 }
 
@@ -32,7 +34,7 @@ strong {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html.is-loaded {
     scroll-behavior: auto;
   }
 }
@@ -130,7 +132,7 @@ strong {
 }
 
 /* The words need their own solid colours */
-.custom-cursor:is(.is-play, .is-grab) {
+.custom-cursor:is(.is-play, .is-view, .is-grab) {
   mix-blend-mode: normal;
 }
 
@@ -158,7 +160,7 @@ strong {
   transform: scale(0.7);
 }
 
-.custom-cursor:is(.is-play, .is-grab, .is-ring, .is-compare) .custom-cursor-swell {
+.custom-cursor:is(.is-play, .is-view, .is-grab, .is-ring, .is-compare) .custom-cursor-swell {
   opacity: 0;
   transform: scale(0.4);
 }
@@ -204,7 +206,7 @@ strong {
   transform: scale(0.1);
 }
 
-.custom-cursor:is(.is-play, .is-grab) .custom-cursor-disc {
+.custom-cursor:is(.is-play, .is-view, .is-grab) .custom-cursor-disc {
   opacity: 1;
   transform: scale(1);
 }
@@ -471,91 +473,60 @@ body {
   }
 }
 
-/* ---------- Large player for a title clip (ClipPlayer) ---------- */
-.clip-player {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  overflow: hidden;
-  background: #0a0a0a;
-  color: #f5f5f5;
-  cursor: auto;
-  animation: fade-in 0.5s ease-out both;
+/* ---------- Project pages (/work/…) ----------
+   Going from page to page fades, and the clip that was clicked grows into the
+   picture of the same name (open-project.ts). Other browsers just load it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
-/* The dialog sits above the custom cursor, so show the normal one */
-.has-custom-cursor .clip-player button {
-  cursor: pointer;
+::view-transition-group(project) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.18, 1);
 }
 
-.clip-player::backdrop {
-  background: none;
-}
-
-.clip-player.is-closing {
-  background: transparent;
-  transition: background-color 0.6s ease-in 0.1s;
-}
-
-.clip-player-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  height: 5rem;
-  padding-inline: 1.5rem;
-  font-size: 1.25rem;
-  font-weight: 500;
-  transition: opacity 0.25s;
-}
-
-.is-closing .clip-player-bar {
-  opacity: 0;
-}
-
-.clip-player-close {
-  margin-right: -0.75rem;
-  padding: 0.875rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-
-.clip-player-frame {
-  position: fixed;
-  inset: 5rem 0 2rem;
-  width: min(100vw - 3rem, (100dvh - 7rem) * var(--ratio));
-  aspect-ratio: var(--ratio);
-  margin: auto;
-  overflow: hidden;
-  background: #0a0a0a;
-}
-
-.clip-player-frame video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+::view-transition-old(project),
+::view-transition-new(project) {
   height: 100%;
   object-fit: cover;
+  overflow: clip;
 }
 
-.clip-player-full {
-  transition: opacity 0.4s;
+.project-hero {
+  view-transition-name: project;
 }
 
-@media (min-width: 1024px) {
-  .clip-player-bar {
-    padding-inline: 3rem;
-  }
+.project-title {
+  margin-left: -0.04em;
+  font-size: clamp(2.75rem, 7.6vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
 
-  .clip-player-frame {
-    width: min(100vw - 6rem, (100dvh - 7rem) * var(--ratio));
-  }
+.project-play {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a0a0a;
+}
+
+.project-play svg {
+  height: 1.375rem;
+  margin-left: 0.25rem;
+  fill: currentColor;
+}
+
+/* The mouse already carries a Play disc */
+.has-custom-cursor button:hover > .project-play {
+  opacity: 0;
 }
 
 /* ---------- Portrait badge (About section) ---------- */
@@ -758,13 +729,6 @@ body {
 .title-reel-card:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
-}
-
-.title-reel-name svg {
-  display: inline-block;
-  height: 0.7em;
-  margin-right: 0.35em;
-  fill: currentColor;
 }
 
 .title-reel-card video {

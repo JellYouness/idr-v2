@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 /**
  * A small dot that trails the mouse and stretches the way it moves. What it
  * turns into depends on what is under it (`data-cursor`):
- *   play     a disc that says Play (the middle project)
+ *   play     a disc that says Play (the video on a project page)
+ *   view     a disc that says View (the middle project)
  *   grab     a disc that says Grab, squeezed while held (the photo badge)
  *   ring     an empty ring (the rest of the projects row)
  *   compare  a ring with a two-way arrow (the before/after line)
@@ -15,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
  * Mouse users only, and never with reduced motion.
  */
 
-const LABELS: Record<string, string> = { play: "Play", grab: "Grab" };
+const LABELS: Record<string, string> = { play: "Play", view: "View", grab: "Grab" };
 
 const MAGNET_REACH = 16; // px around a button where it starts to lean
 const MAGNET_PULL = 0.16; // share of the mouse's offset from the centre
