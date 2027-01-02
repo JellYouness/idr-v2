@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * Animated drawings for the three kinds of work, each showing the craft itself:
- * a cut on a timeline, a shape on its motion path, a cube from wireframe to
- * render. Drawn around (0, 0): what matters stays within 85 units of the middle,
+ * a ribbon of film that is cut and joined, a shape on its motion path, a cube
+ * from wireframe to render. Drawn around (0, 0): what matters stays within 85 units of the middle,
  * and the sides only show when the window around it opens wider.
  * They move only while on screen, faster under the mouse; with reduced motion
  * each one rests on a telling moment.
@@ -23,109 +23,6 @@ const range = (from: number, to: number, step = 1) =>
 const all = (root: SVGSVGElement, name: string) => root.querySelectorAll<SVGElement>(`[data-part="${name}"]`);
 const move = (el: Element, x: number, y = 0, rest = "") =>
   el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) ${rest}`);
-
-/* ---------- Video editing: the middle of a shot is cut out and the gap closes ---------- */
-
-const SHOT = 160; // length of a shot
-const CUT = [90, 125] as const; // the part that goes
-const START = -70;
-const GAP = 4;
-const STEP = SHOT - (CUT[1] - CUT[0]) + GAP; // from one shot to the next once cut
-const EDIT_LOOP = 7;
-const SEGMENTS: [number, number][] = [[0, CUT[0]], [CUT[0], CUT[1]], [CUT[1], SHOT]];
-
-/** A stretch of a shot: frames of someone talking, with the sound under them */
-function Segment({ from, to }: { from: number; to: number }) {
-  const frame = 32;
-  return (
-    <svg data-part="segment" x={from} y={-34} width={to - from} height={96} viewBox={`${from} 0 ${to - from} 96`} overflow="hidden">
-      <rect x={from} width={to - from} height={54} fill="#f5f5f5" />
-      {range(0, SHOT / frame - 1).map((i) => (
-        <g key={i} transform={`translate(${i * frame} 0)`}>
-          <rect x={2} y={7} width={frame - 4} height={40} fill={i % 2 ? "#a3a3a3" : "#c4c4c4"} />
-          <circle cx={frame / 2 + (i % 3) - 1} cy={22} r={6} fill="#0a0a0a" />
-          <path d={`M${frame / 2 - 11} 47c0-18 22-18 22 0z`} fill="#0a0a0a" />
-        </g>
-      ))}
-      <rect x={from} y={60} width={to - from} height={36} fill="#262626" />
-      {range(2, SHOT - 2, 4).map((x) => {
-        const h = 4 + 22 * Math.abs(Math.sin(x * 0.19) * Math.cos(x * 0.071 + 1));
-        return <rect key={x} x={x} y={78 - h / 2} width={2} height={h.toFixed(2)} fill="#a3a3a3" />;
-      })}
-    </svg>
-  );
-}
-
-const editing: Art = {
-  rest: 3,
-  scene: (
-    <>
-      <g data-part="ruler">
-        {range(-360, 500, 10).map((x) => (
-          <rect key={x} x={x} y={-78} width={1} height={x % 50 ? 5 : 11} fill="#737373" />
-        ))}
-      </g>
-      <g data-part="titles">
-        {range(-2, 3).map((k) => (
-          <g key={k} transform={`translate(${-34 + k * STEP} -56)`}>
-            <rect width={66} height={16} fill="#525252" />
-            <rect x={6} y={7} width={30} height={2} fill="#f5f5f5" />
-          </g>
-        ))}
-      </g>
-      {range(-2, 2).map((k) => (
-        <g key={k} data-part="shot">
-          {SEGMENTS.map(([from, to]) => (
-            <g key={from} data-part={`piece-${k}`}>
-              <Segment from={from} to={to} />
-            </g>
-          ))}
-        </g>
-      ))}
-      <g data-part="playhead" style={{ mixBlendMode: "difference" }}>
-        <path d="M-5 -88H5V-80L0 -74L-5 -80Z" fill="#fff" />
-        <rect x={-0.75} y={-78} width={1.5} height={150} fill="#fff" />
-      </g>
-    </>
-  ),
-  draw(root, seconds) {
-    const t = seconds % EDIT_LOOP;
-    const [a, b] = CUT;
-    const firstCut = t > 1.5;
-    const secondCut = t > 2.3;
-    const lifted = during(t, 2.6, 3.3);
-    const closed = during(t, 3.3, 4.1);
-    const next = during(t, 5.6, 6.9); // on to the next shot, which looks the same
-    const shift = -STEP * next;
-
-    move(all(root, "titles")[0]!, shift);
-    move(all(root, "ruler")[0]!, shift % 50);
-    all(root, "shot").forEach((shot, i) => {
-      const k = i - 2;
-      const pieces = all(root, `piece-${k}`);
-      const done = k < 0 ? 1 : 0;
-      const x = START + (k <= 0 ? k * STEP : k * (SHOT + GAP) - (b - a) * closed);
-      move(shot, x + shift);
-      const close = k < 0 ? 1 : k === 0 ? closed : 0;
-      const gone = k < 0 ? 1 : k === 0 ? lifted : 0;
-      move(pieces[1]!, 0, 70 * gone);
-      pieces[1]!.setAttribute("opacity", (1 - gone).toFixed(2));
-      move(pieces[2]!, -(b - a) * close);
-      // A hair of dark between two pieces makes the cut visible
-      const trim = (piece: number, cut: boolean) => {
-        const [from, to] = SEGMENTS[piece]!;
-        pieces[piece]!.firstElementChild!.setAttribute("width", String(to - from - (cut ? 1.5 : 0)));
-        pieces[piece]!.firstElementChild!.setAttribute("viewBox", `${from} 0 ${to - from - (cut ? 1.5 : 0)} 96`);
-      };
-      trim(0, done === 1 || (k === 0 && firstCut));
-      trim(1, done === 1 || (k === 0 && secondCut));
-    });
-
-    const head =
-      START - 10 + (a + 10) * during(t, 0, 1.4) + (b - a) * during(t, 1.7, 2.2) - (b - a) * during(t, 2.6, 3.3) + 50 * during(t, 4.1, 5.5);
-    move(all(root, "playhead")[0]!, head + (START - 10 - (START + a + 50)) * next);
-  },
-};
 
 /* ---------- Motion graphics: a shape on its path, between three keyframes ---------- */
 
@@ -321,7 +218,114 @@ const cube: Art = {
   },
 };
 
-const ART: Record<string, Art> = { "video-editing": editing, "motion-graphics": motion, "3d": cube };
+/* ---------- Video editing: a ribbon of film turns, is cut, and is joined again ---------- */
+
+const RADIUS = 62;
+const PER_TURN = 13; // frames in one turn
+const FRAMES = 30;
+const PITCH = 56; // from one turn down to the next
+const FILM = 43; // width of the ribbon
+const FILM_LOOP = 10; // one turn, so the cut always comes round to the front
+const CUT_AT = FRAMES / 2;
+const FRAME_ANGLE = (Math.PI * 2) / PER_TURN;
+
+const film: Art = {
+  rest: 4.6,
+  scene: (
+    <>
+      {/* The sound, far behind */}
+      {range(-320, 320, 6).map((x) => {
+        const h = 5 + 62 * Math.abs(Math.sin(x * 0.043) * Math.cos(x * 0.017 + 0.6) * Math.sin(x * 0.31 + 1));
+        return <rect key={x} x={x} y={(-h / 2).toFixed(2)} width={1.5} height={h.toFixed(2)} fill="#303030" />;
+      })}
+      <g transform="rotate(-13)">
+        {/* Each frame is in both layers and shows in one of them */}
+        {["behind", "front"].map((layer) => (
+          <g key={layer}>
+            {range(1, FRAMES).map((i) => (
+              <g key={i} data-part={layer}>
+                <path strokeWidth={0.6} />
+                <path fill="#0a0a0a" />
+                <path />
+                <path />
+              </g>
+            ))}
+          </g>
+        ))}
+        <rect data-part="blade" x={-0.6} y={-44} width={1.2} height={88} fill="#f5f5f5" />
+      </g>
+    </>
+  ),
+  draw(root, seconds) {
+    const t = seconds % FILM_LOOP;
+    const apart = during(t, 4, 4.7) - during(t, 6.1, 7);
+    const spin = ((t - 4.4) / FILM_LOOP) * Math.PI * 2;
+    const behind = all(root, "behind");
+
+    /** From a place on the ribbon (frames along it, units across it) to the drawing */
+    const at = (along: number, across: number, half: number): Point => {
+      const angle = (along - CUT_AT) * FRAME_ANGLE + spin + half * apart * 0.2;
+      const y = ((along - CUT_AT) / PER_TURN) * PITCH + across + half * apart * 9;
+      return project(see([RADIUS * Math.sin(angle), y, -RADIUS * Math.cos(angle)], 0));
+    };
+    const shape = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
+    /** A rectangle on the ribbon, bent along with it */
+    const patch = (from: number, to: number, top: number, bottom: number, half: number, steps = 3) => {
+      const stops = range(0, steps).map((s) => from + ((to - from) * s) / steps);
+      return shape([...stops.map((a) => at(a, top, half)), ...stops.reverse().map((a) => at(a, bottom, half))]);
+    };
+
+    all(root, "front").forEach((front, i) => {
+      const half = i < CUT_AT ? -1 : 1;
+      const middle = (i + 0.5 - CUT_AT) * FRAME_ANGLE + spin + half * apart * 0.2;
+      const out = see([Math.sin(middle), 0, -Math.cos(middle)], 0);
+      const outside = Math.cos(middle) > -0.12; // which side of the ribbon is seen
+      const el = outside ? front : behind[i]!;
+      front.setAttribute("visibility", outside ? "visible" : "hidden");
+      behind[i]!.setAttribute("visibility", outside ? "hidden" : "visible");
+
+      const side = outside ? 1 : -1;
+      const lit = Math.max(0, side * (out[0] * LIGHT[0] + out[1] * LIGHT[1] + out[2] * LIGHT[2]));
+      const tone = (from: number, gain: number) => {
+        const grey = Math.min(245, Math.round(from + gain * lit));
+        return `rgb(${grey} ${grey} ${grey})`;
+      };
+      const base = outside ? tone(48, 50) : tone(24, 14);
+      const [body, holes, picture, ball] = Array.from(el.children) as [Element, Element, Element, Element];
+
+      const edge = FILM / 2;
+      body.setAttribute("d", patch(i, i + 1, -edge, edge, half));
+      body.setAttribute("fill", base);
+      body.setAttribute("stroke", base);
+      const punched = [0.13, 0.46, 0.79].flatMap((h) => [
+        patch(i + h, i + h + 0.13, -edge + 2.2, -edge + 5.2, half, 1),
+        patch(i + h, i + h + 0.13, edge - 5.2, edge - 2.2, half, 1),
+      ]);
+      holes.setAttribute("d", punched.join(""));
+      // Lit from behind, like a slide
+      picture.setAttribute("d", patch(i + 0.06, i + 0.94, -edge + 7.4, edge - 7.4, half));
+      picture.setAttribute("fill", outside ? tone(150, 150) : tone(50, 50));
+
+      // A ball that bounces from frame to frame, as in a flip book
+      const beat = (((i - seconds * 5) / 8) % 1) + 1;
+      const height = 7.5 - 15 * Math.abs(Math.sin(beat * Math.PI));
+      const round = range(0, 11).map((s): Point => {
+        const a = (s / 12) * Math.PI * 2;
+        return at(i + 0.5 + (Math.cos(a) * 4.6) / (RADIUS * FRAME_ANGLE), height + Math.sin(a) * 4.6, half);
+      });
+      ball.setAttribute("d", shape(round));
+      ball.setAttribute("fill", outside ? "#0a0a0a" : base);
+    });
+
+    // The blade comes down just before the two ends part
+    const blade = all(root, "blade")[0]!;
+    const [x, y] = at(CUT_AT, 0, 0);
+    move(blade, x, y + 26 * during(t, 3.5, 4) - 26);
+    blade.setAttribute("opacity", (during(t, 3.3, 3.6) - during(t, 4, 4.4)).toFixed(2));
+  },
+};
+
+const ART: Record<string, Art> = { "video-editing": film, "motion-graphics": motion, "3d": cube };
 
 export function CaseArt({ slug }: { slug: string }) {
   const ref = useRef<SVGSVGElement>(null);
