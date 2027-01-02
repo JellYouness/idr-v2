@@ -3,10 +3,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Animated drawings for the three kinds of work, each showing the craft itself:
- * a floating figure above its timeline, a shape on its motion path, a cube from
- * wireframe to render. Drawn around (0, 0): what matters stays within 85 units of the middle,
- * and the sides only show when the window around it opens wider.
+ * Animated drawings for the kinds of work, each showing the craft itself: a
+ * floating figure above its timeline, and a shape on its motion path (3D has its
+ * own, ItemsArt). Drawn around (0, 0): what matters stays within 85 units of the
+ * middle, and the sides only show when the window around it opens wider.
  * They move only while on screen, faster under the mouse; with reduced motion
  * each one rests on a telling moment.
  */
@@ -110,114 +110,6 @@ const motion: Art = {
   },
 };
 
-/* ---------- 3D: a cube turns while the render passes over its wireframe ---------- */
-
-type Vec = [number, number, number];
-const HALF = 43;
-const TILT = 0.5;
-const CAMERA = 420;
-const CORNERS: Vec[] = range(0, 7).map((i) => [i & 1 ? HALF : -HALF, i & 2 ? HALF : -HALF, i & 4 ? HALF : -HALF]);
-const FACES: { corners: number[]; normal: Vec }[] = [
-  { corners: [0, 1, 3, 2], normal: [0, 0, -1] },
-  { corners: [4, 5, 7, 6], normal: [0, 0, 1] },
-  { corners: [0, 1, 5, 4], normal: [0, -1, 0] },
-  { corners: [2, 3, 7, 6], normal: [0, 1, 0] },
-  { corners: [0, 2, 6, 4], normal: [-1, 0, 0] },
-  { corners: [1, 3, 7, 5], normal: [1, 0, 0] },
-];
-const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]] as const;
-const LIGHT: Vec = [-0.45, -0.75, -0.49]; // from the top left, toward us
-const CUBE_LOOP = 9;
-
-/** Turned by `angle`, then seen from a little above; the viewer is at -z */
-function see([x, y, z]: Vec, angle: number): Vec {
-  const [s, c] = [Math.sin(angle), Math.cos(angle)];
-  const [x1, z1] = [x * c - z * s, x * s + z * c];
-  const [st, ct] = [Math.sin(TILT), Math.cos(TILT)];
-  return [x1, y * ct + z1 * -st, y * st + z1 * ct];
-}
-const project = ([x, y, z]: Vec): Point => [(x * CAMERA) / (CAMERA + z), (y * CAMERA) / (CAMERA + z) - 4];
-const line = (a: Point, b: Point) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
-
-const FLOOR = HALF + 22;
-const floor = range(-240, 240, 30)
-  .flatMap((v): [Vec, Vec][] => [
-    [[v, FLOOR, -240], [v, FLOOR, 240]],
-    [[-240, FLOOR, v], [240, FLOOR, v]],
-  ])
-  .map(([a, b]) => line(project(see(a, 0)), project(see(b, 0))))
-  .join("");
-
-const cube: Art = {
-  rest: 2.1,
-  scene: (
-    <>
-      <linearGradient id="case-art-floor" gradientUnits="userSpaceOnUse" x1={0} y1={-45} x2={0} y2={45}>
-        <stop stopColor="#0a0a0a" />
-        <stop offset={1} stopColor="#3a3a3a" />
-      </linearGradient>
-      <path d={floor} stroke="url(#case-art-floor)" strokeWidth={0.75} />
-      <clipPath id="case-art-wire">
-        <rect data-part="wire" x={0} y={-200} width={700} height={400} />
-      </clipPath>
-      <g clipPath="url(#case-art-wire)">
-        {EDGES.map(([a, b]) => (
-          <path key={`${a}-${b}`} data-part="edge" stroke="#f5f5f5" strokeWidth={1.25} strokeLinecap="round" />
-        ))}
-        {CORNERS.map((_, i) => (
-          <rect key={i} data-part="corner" x={-2} y={-2} width={4} height={4} fill="#f5f5f5" />
-        ))}
-      </g>
-      <clipPath id="case-art-render">
-        <rect data-part="rendered" x={-330} y={-200} width={330} height={400} />
-      </clipPath>
-      <g clipPath="url(#case-art-render)">
-        {FACES.map((_, i) => (
-          <path key={i} data-part="face" strokeWidth={1.5} strokeLinejoin="round" />
-        ))}
-      </g>
-      <rect data-part="scan" x={-0.5} y={-200} width={1} height={400} fill="#f5f5f5" />
-    </>
-  ),
-  draw(root, seconds) {
-    const angle = 0.5 + (seconds * Math.PI * 2) / (CUBE_LOOP * 1.5);
-    const seen = CORNERS.map((v) => see(v, angle));
-    const flat = seen.map(project);
-    // A face is in view when it looks toward the camera from where it stands
-    const facing = FACES.map(({ corners, normal }) => {
-      const n = see(normal, angle);
-      const p = seen[corners[0]!]!;
-      return { n, inView: n[0] * p[0] + n[1] * p[1] + n[2] * (p[2] + CAMERA) < 0 };
-    });
-    all(root, "face").forEach((el, i) => {
-      const { n, inView } = facing[i]!;
-      el.setAttribute("visibility", inView ? "visible" : "hidden");
-      if (!inView) return;
-      const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-      const grey = Math.round(48 + 197 * clamp(lit * 1.15));
-      const color = `rgb(${grey} ${grey} ${grey})`;
-      el.setAttribute("d", `M${FACES[i]!.corners.map((c) => flat[c]!.map((v) => v.toFixed(2)).join(" ")).join("L")}Z`);
-      el.setAttribute("fill", color);
-      el.setAttribute("stroke", color);
-    });
-    all(root, "edge").forEach((el, i) => {
-      const [a, b] = EDGES[i]!;
-      el.setAttribute("d", line(flat[a]!, flat[b]!));
-      const front = FACES.some(({ corners }, f) => facing[f]!.inView && corners.includes(a) && corners.includes(b));
-      el.setAttribute("opacity", front ? "1" : "0.3");
-    });
-    all(root, "corner").forEach((el, i) => move(el, ...flat[i]!));
-
-    // The render crosses, stays a while, then goes back
-    const t = seconds % CUBE_LOOP;
-    const x = -92 + 184 * (during(t, 0.6, 3.6) - during(t, 5.4, 8.4));
-    all(root, "rendered")[0]!.setAttribute("width", (330 + x).toFixed(2));
-    all(root, "wire")[0]!.setAttribute("x", x.toFixed(2));
-    move(all(root, "scan")[0]!, x);
-    all(root, "scan")[0]!.setAttribute("opacity", clamp((92 - Math.abs(x)) / 12).toFixed(2));
-  },
-};
-
 /* ---------- Video editing: a floating figure with a screen for a head, above its timeline ---------- */
 
 /** Pieces that drift around the figure, placed by their pixels in the original picture */
@@ -228,9 +120,21 @@ const DRIFTING = [
   { name: "key-low", x: 689, y: 1280, w: 36, h: 36, sway: 34, turn: 50, every: 5.5 },
 ];
 /** Clips of the timeline, from and to; the outer ones only show when the window opens wider */
-const CLIPS: [number, number][] = [[-250, -162], [-159, -88], [-85, -38], [-35, 22], [25, 52], [55, 85], [88, 150], [153, 250]];
+const CLIPS: [number, number][] = [[-250, -162], [-159, -88], [-85, -48], [-45, 2], [5, 46], [49, 85], [88, 150], [153, 250]];
+const FIRST = 2; // the clip the playhead starts on
 const TIMELINE_Y = 96;
-const EDIT_LOOP = 7;
+const EDIT_LOOP = 9;
+const BACK = 0.8; // seconds for the playhead to return
+
+/** What the camera looks at, and how close, from the start to the end of each clip: [x, y, zoom] */
+type View = [number, number, number];
+const SHOTS: [View, View][] = [
+  [[0, -18, 1], [0, -18, 1.1]], // the whole figure
+  [[-20, -72, 2.2], [-20, -76, 2.9]], // close on the screen
+  [[0, -18, 1.06], [0, -18, 1.06]], // cropped to an upright frame
+  [[-12, 44, 2.2], [14, 44, 2.2]], // along the shoes
+];
+
 /** A slow swing between -1 and 1 */
 const swing = (seconds: number, every: number, offset = 0) => Math.sin((seconds / every) * Math.PI * 2 + offset);
 
@@ -243,22 +147,34 @@ const editing: Art = {
         <stop offset={1} stopColor="#0a0a0a" />
       </radialGradient>
       <circle r={125} fill="url(#case-art-glow)" />
-      <g transform="translate(0 -18) scale(0.162) translate(-574 -800)">
-        {DRIFTING.map(({ name, x, y, w, h }) => (
-          <image key={name} data-part="drifting" href={`/images/editing/${name}.webp`} x={x} y={y} width={w} height={h} />
-        ))}
-        <g data-part="figure">
-          <image href="/images/editing/figure.webp" x={103} y={260} width={942} height={1079} />
-          <clipPath id="case-art-screen">
-            <rect width={100} height={100} rx={12} />
-          </clipPath>
-          <g transform="matrix(1.07 0.83 -0.74 1.1 428 335)" clipPath="url(#case-art-screen)">
-            <rect width={100} height={100} fill="#0a0a0a" />
-            <g data-part="glitch">
-              <path d="M34 26V74L76 50Z" fill="#f5f5f5" />
+      <clipPath id="case-art-view">
+        <rect x={-400} y={-500} width={800} height={580} />
+      </clipPath>
+      <g clipPath="url(#case-art-view)">
+        <g data-part="camera">
+          <g transform="translate(0 -18) scale(0.162) translate(-574 -800)">
+            {DRIFTING.map(({ name, x, y, w, h }) => (
+              <image key={name} data-part="drifting" href={`/images/editing/${name}.webp`} x={x} y={y} width={w} height={h} />
+            ))}
+            <g data-part="figure">
+              <image href="/images/editing/figure.webp" x={103} y={260} width={942} height={1079} />
+              <clipPath id="case-art-screen">
+                <rect width={100} height={100} rx={12} />
+              </clipPath>
+              <g transform="matrix(1.07 0.83 -0.74 1.1 428 335)" clipPath="url(#case-art-screen)">
+                <rect width={100} height={100} fill="#0a0a0a" />
+                <g data-part="glitch">
+                  <path d="M34 26V74L76 50Z" fill="#f5f5f5" />
+                </g>
+                <rect data-part="scan" width={100} height={16} fill="#f5f5f5" opacity={0.14} />
+              </g>
             </g>
-            <rect data-part="scan" width={100} height={16} fill="#f5f5f5" opacity={0.14} />
           </g>
+        </g>
+        <g data-part="crop">
+          <path fill="#0a0a0a" fillRule="evenodd" opacity={0.75} />
+          <path stroke="#f5f5f5" strokeWidth={0.8} fill="none" />
+          <path stroke="#f5f5f5" strokeWidth={3} fill="none" />
         </g>
       </g>
       {CLIPS.map(([from, to]) => (
@@ -282,23 +198,52 @@ const editing: Art = {
 
     // The playhead goes along the clips, lights up the one it is on, and glides back
     const t = seconds % EDIT_LOOP;
-    const end = EDIT_LOOP - 1;
-    const head = -80 + 160 * (t < end ? t / end : 1 - during(t, end, EDIT_LOOP));
+    const end = EDIT_LOOP - BACK;
+    const returning = t >= end;
+    const head = -83 + 167 * (returning ? 1 - during(t, end, EDIT_LOOP) : t / end);
     move(all(root, "playhead")[0]!, head);
-    let on = 0;
-    all(root, "clip").forEach((el, i) => {
-      const [from, to] = CLIPS[i]!;
-      if (head >= from - 1.5 && head < to + 1.5) on = head - from;
-      el.setAttribute("fill", head >= from - 1.5 && head < to + 1.5 ? "#f5f5f5" : "#4a4a4a");
-    });
+    const on = CLIPS.findIndex(([, to]) => head < to + 1.5);
+    all(root, "clip").forEach((el, i) => el.setAttribute("fill", i === on ? "#f5f5f5" : "#4a4a4a"));
+
+    // Each clip is its own shot, and the picture changes right at the cut
+    const shot = returning ? 0 : on - FIRST;
+    const [from, to] = CLIPS[on]!;
+    const along = returning ? 0 : clamp((head - from) / (to - from));
+    const [a, b] = SHOTS[shot]!;
+    const settle = returning ? 0.5 * (1 - during(t, end, EDIT_LOOP)) : 0;
+    const [x, y, zoom] = [0, 1, 2].map((k) => a[k]! + (b[k]! - a[k]!) * along) as View;
+    all(root, "camera")[0]!.setAttribute(
+      "transform",
+      `translate(0 -20) scale(${(zoom + settle).toFixed(4)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`,
+    );
+
+    // The crop closes in from the full picture to an upright one
+    const crop = all(root, "crop")[0]!;
+    crop.setAttribute("visibility", shot === 2 ? "visible" : "hidden");
+    if (shot === 2) {
+      const close = during(along, 0.12, 0.6);
+      const w = 76 - 31 * close;
+      const [top, bottom] = [-112 + 12 * close, 74 - 14 * close];
+      const box = `M${-w} ${top}H${w}V${bottom}H${-w}Z`;
+      const [outside, line, corners] = Array.from(crop.children) as [Element, Element, Element];
+      outside.setAttribute("d", `M-400 -500H400V80H-400Z${box}`);
+      line.setAttribute("d", box);
+      corners.setAttribute(
+        "d",
+        [[-1, top, 1], [1, top, 1], [-1, bottom, -1], [1, bottom, -1]]
+          .map(([side, edge, inward]) => `M${side! * w} ${edge! + inward! * 11}V${edge}H${side! * (w - 11)}`)
+          .join(""),
+      );
+    }
     move(all(root, "scan")[0]!, 0, ((seconds * 45) % 130) - 16);
     // At each cut the picture on the screen jumps
-    const jump = on < 4 ? (on < 2 ? 9 : -6) : 0;
+    const since = ((head - from) / 167) * end;
+    const jump = !returning && since < 0.18 ? (since < 0.09 ? 9 : -6) : 0;
     move(all(root, "glitch")[0]!, jump, jump / 3);
   },
 };
 
-const ART: Record<string, Art> = { "video-editing": editing, "motion-graphics": motion, "3d": cube };
+const ART: Record<string, Art> = { "video-editing": editing, "motion-graphics": motion };
 
 export function CaseArt({ slug }: { slug: string }) {
   const ref = useRef<SVGSVGElement>(null);

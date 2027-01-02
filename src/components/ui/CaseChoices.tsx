@@ -1,8 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { CaseArt } from "@/components/ui/CaseArt";
 import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
+
+// Brings the 3D code, so it loads after the page
+const ItemsArt = dynamic(() => import("@/components/ui/ItemsArt"), { ssr: false });
 
 type CaseChoicesProps = { items: (Clip & { href: string; text: string; count: number })[]; countWord: string };
 
@@ -24,7 +28,7 @@ export function CaseChoices({ items, countWord }: CaseChoicesProps) {
           >
             <span className="case-choice-window">
               <span className="case-choice-clip">
-                <CaseArt slug={slug} />
+                {slug === "3d" ? <ItemsArt /> : <CaseArt slug={slug} />}
               </span>
             </span>
             <h3 className="case-choice-title">
