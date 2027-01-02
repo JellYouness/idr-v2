@@ -152,7 +152,8 @@ export interface ResumeContent {
 }
 
 export interface PortfolioSectionContent {
-  clips: Clip[];
+  /** One per case, with a few words on what is in it */
+  clips: (Clip & { text: string })[];
   beforeAfter: {
     title: string;
     text: string;

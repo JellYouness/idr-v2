@@ -6,9 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * A small dot that trails the mouse and stretches the way it moves. What it
  * turns into depends on what is under it (`data-cursor`):
  *   play     a disc that says Play (the video on a project page)
- *   view     a disc that says View (the middle project)
+ *   view     a disc that says View (projects and cases)
  *   grab     a disc that says Grab, squeezed while held (the photo badge)
- *   ring     an empty ring (the rest of the projects row)
  *   compare  a ring with a two-way arrow (the before/after line)
  * and over links and buttons it swells. Buttons marked `data-magnetic` lean
  * toward the mouse as it comes near and settle back when it leaves.

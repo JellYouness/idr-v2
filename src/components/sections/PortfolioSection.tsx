@@ -2,8 +2,9 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
-import { ProjectCarousel } from "@/components/ui/ProjectCarousel";
+import { CaseChoices } from "@/components/ui/CaseChoices";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
+import { cases } from "@/lib/projects";
 import type { PortfolioSectionContent } from "@/lib/types";
 import type { SiteMeta } from "@/lib/types";
 
@@ -33,12 +34,13 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
           />
         </h2>
 
-      </Container>
+        <CaseChoices
+          items={content.clips.map((clip) => ({
+            ...clip,
+            count: cases.find((c) => c.slug === clip.slug)?.includes.length ?? 0,
+          }))}
+        />
 
-      {/* Full width, so the row runs off both edges of the screen */}
-      <ProjectCarousel clips={content.clips} />
-
-      <Container>
         <div data-reveal className="mt-20 lg:mt-28">
           <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between md:gap-10">
             <h3 className="text-3xl font-semibold text-foreground md:text-4xl">{beforeAfter.title}</h3>
