@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * Animated drawings for the three kinds of work, each showing the craft itself:
- * a ribbon of film that is cut and joined, a shape on its motion path, a cube
- * from wireframe to render. Drawn around (0, 0): what matters stays within 85 units of the middle,
+ * a cursor at work on an edit, a shape on its motion path, a cube from
+ * wireframe to render. Drawn around (0, 0): what matters stays within 85 units of the middle,
  * and the sides only show when the window around it opens wider.
  * They move only while on screen, faster under the mouse; with reduced motion
  * each one rests on a telling moment.
@@ -218,114 +218,258 @@ const cube: Art = {
   },
 };
 
-/* ---------- Video editing: a ribbon of film turns, is cut, and is joined again ---------- */
+/* ---------- Video editing: a cursor reframes the shot, cuts the clip and adds the music ---------- */
 
-const RADIUS = 62;
-const PER_TURN = 13; // frames in one turn
-const FRAMES = 30;
-const PITCH = 56; // from one turn down to the next
-const FILM = 43; // width of the ribbon
-const FILM_LOOP = 10; // one turn, so the cut always comes round to the front
-const CUT_AT = FRAMES / 2;
-const FRAME_ANGLE = (Math.PI * 2) / PER_TURN;
+const SHOT = { x: -82, y: -106, w: 168, h: 108 };
+const UPRIGHT = 60; // width of the shot once it is 9:16
+const CLIP = { from: -100, to: 118, y: 32, h: 28 };
+const MUSIC = { from: -46, to: 118, y: 66, h: 19 };
+const CUT_X = 14; // where the playhead waits
+const EDIT_LOOP = 12.5;
+const TOOLS = [
+  "M-3 -4.500L3.5 1L0.5 1.200L-1 4Z",
+  "M-3.5 -4L2.2 2.400M3.5 -4L-2.2 2.400M-1.6 3.300a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0M4.6 3.300a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0",
+  "M-2.5 -5V2.500H5M-5 -2.500H2.500V5",
+  "M-1.2 3.200V-3.800L3.8 -4.800V2.200M-1.2 3.200a1.6 1.3 0 1 1-3.2 0a1.6 1.3 0 1 1 3.2 0M3.8 2.200a1.6 1.3 0 1 1-3.2 0a1.6 1.3 0 1 1 3.2 0",
+];
+/** The shot being edited: a perfume bottle in front of a light, 168 by 108 */
+const PRODUCT = (
+  <>
+    <rect width={168} height={108} fill="#4a4a4a" />
+    <circle cx={84} cy={50} r={37} fill="#d4d4d4" />
+    <rect y={88} width={168} height={20} fill="#2b2b2b" />
+    <ellipse cx={84} cy={92.5} rx={34} ry={3} fill="#0a0a0a" opacity={0.55} />
+    <rect x={74} y={18} width={20} height={17} rx={1} fill="url(#case-art-cap)" />
+    <rect x={78} y={35} width={12} height={6} fill="#8a8a8a" />
+    <rect x={61} y={41} width={46} height={51} rx={4} fill="url(#case-art-glass)" />
+    <rect x={65} y={45} width={38} height={43} rx={2} fill="none" stroke="#8a8a8a" strokeWidth={0.7} />
+    <rect x={72} y={56} width={24} height={22} fill="#f5f5f5" />
+    <path d="M78 64H90M75.5 69H92.5M80 72.5H88" stroke="#0a0a0a" strokeWidth={1.3} />
+    <path d="M67 48V85" stroke="#f5f5f5" strokeWidth={1.6} strokeLinecap="round" opacity={0.8} />
+  </>
+);
 
-const film: Art = {
-  rest: 4.6,
+const toolY = (i: number) => -83 + i * 19;
+
+/** Cursor: [second, x, y]; it eases from one place to the next and waits in between */
+const CURSOR: [number, number, number][] = [
+  [0, 52, -28], [0.4, 52, -28], [1.1, -79, toolY(2) + 2], [1.4, -79, toolY(2) + 2], [2.1, SHOT.x + SHOT.w, -52],
+  [2.3, SHOT.x + SHOT.w, -52], [3.4, 2 + UPRIGHT / 2, -52], [3.7, 2 + UPRIGHT / 2, -52], [4.4, -79, toolY(1) + 2],
+  [4.7, -79, toolY(1) + 2], [5.3, CUT_X, 46], [5.7, CUT_X, 46], [6.3, 140, 22], [6.5, 140, 22], [7.5, 36, 76],
+  [7.9, 36, 76], [8.5, 3, 16], [8.9, 3, 16], [9.6, 52, -28], [EDIT_LOOP, 52, -28],
+];
+const CLICKS = [1.2, 4.5, 5.45, 8.7]; // and it stays pressed while it drags
+const DRAGS = [[2.2, 3.5], [6.4, 7.6]] as const;
+
+function cursorAt(t: number): Point {
+  const next = Math.max(1, CURSOR.findIndex(([when]) => when > t));
+  const [from, to] = [CURSOR[next - 1]!, CURSOR[next]!];
+  const p = during(t, from[0], to[0]);
+  return [from[1] + (to[1] - from[1]) * p, from[2] + (to[2] - from[2]) * p];
+}
+
+const editing: Art = {
+  rest: 8.6,
   scene: (
-    <>
-      {/* The sound, far behind */}
-      {range(-320, 320, 6).map((x) => {
-        const h = 5 + 62 * Math.abs(Math.sin(x * 0.043) * Math.cos(x * 0.017 + 0.6) * Math.sin(x * 0.31 + 1));
-        return <rect key={x} x={x} y={(-h / 2).toFixed(2)} width={1.5} height={h.toFixed(2)} fill="#303030" />;
-      })}
-      <g transform="rotate(-13)">
-        {/* Each frame is in both layers and shows in one of them */}
-        {["behind", "front"].map((layer) => (
-          <g key={layer}>
-            {range(1, FRAMES).map((i) => (
-              <g key={i} data-part={layer}>
-                <path strokeWidth={0.6} />
-                <path fill="#0a0a0a" />
-                <path />
-                <path />
-              </g>
+    <g transform="translate(0 9) scale(0.92)">
+      <linearGradient id="case-art-cap">
+        <stop stopColor="#8a8a8a" />
+        <stop offset={0.3} stopColor="#f5f5f5" />
+        <stop offset={0.65} stopColor="#b5b5b5" />
+        <stop offset={1} stopColor="#5c5c5c" />
+      </linearGradient>
+      <linearGradient id="case-art-glass">
+        <stop stopColor="#3d3d3d" />
+        <stop offset={0.35} stopColor="#141414" />
+        <stop offset={0.8} stopColor="#1f1f1f" />
+        <stop offset={1} stopColor="#5c5c5c" />
+      </linearGradient>
+      {/* Two shots of it: the whole bottle, then closer after the cut */}
+      <symbol id="case-art-wide" viewBox="0 0 168 108" preserveAspectRatio="xMidYMid slice">
+        {PRODUCT}
+      </symbol>
+      <symbol id="case-art-close" viewBox="36 21 96 61.7" preserveAspectRatio="xMidYMid slice">
+        {PRODUCT}
+      </symbol>
+      <clipPath id="case-art-shot">
+        <rect x={SHOT.x} y={SHOT.y} width={SHOT.w} height={SHOT.h} />
+      </clipPath>
+      <g clipPath="url(#case-art-shot)">
+        <use data-part="picture" href="#case-art-wide" x={SHOT.x} y={SHOT.y} width={SHOT.w} height={SHOT.h} />
+        <use data-part="picture" href="#case-art-close" x={SHOT.x} y={SHOT.y} width={SHOT.w} height={SHOT.h} visibility="hidden" />
+        <path data-part="outside" fill="#0a0a0a" fillRule="evenodd" opacity={0.72} />
+      </g>
+      <path data-part="thirds" stroke="#f5f5f5" strokeWidth={0.6} strokeDasharray="2.5 2.5" opacity={0.7} fill="none" />
+      <path data-part="crop" stroke="#f5f5f5" strokeWidth={1} fill="none" />
+      <path data-part="handles" stroke="#f5f5f5" strokeWidth={3} fill="none" />
+      <g data-part="ratio">
+        <rect width={22} height={10} fill="#f5f5f5" />
+        <text x={11} y={7.4} textAnchor="middle" fontSize={7} fontWeight={600} fill="#0a0a0a" />
+      </g>
+
+      <rect x={-89} y={-94} width={20} height={79} fill="#f5f5f5" />
+      <rect data-part="tool" x={-87} y={-8} width={16} height={16} fill="#0a0a0a" />
+      {TOOLS.map((d, i) => (
+        <path key={d} data-part="icon" d={d} transform={`translate(-79 ${toolY(i)})`} fill="none" strokeWidth={1.1} strokeLinejoin="round" strokeLinecap="round" />
+      ))}
+
+      <text data-part="time" x={SHOT.x} y={18.5} fontSize={8} fontWeight={500} fill="#a3a3a3" />
+      <path data-part="play" d="M0 11.500V19.500L7 15.500Z" fill="#f5f5f5" />
+      <path data-part="pause" d="M0.5 11.500V19.500M5 11.500V19.5" stroke="#f5f5f5" strokeWidth={2.2} />
+      <path d="M-13 12V19M-5.5 12L-11.5 15.500L-5.5 19ZM20 12V19M12.5 12L18.5 15.500L12.5 19Z" fill="#737373" stroke="#737373" strokeWidth={1} />
+      {range(-180, 300, 6).map((x) => (
+        <rect key={x} x={x} y={25} width={0.8} height={x % 30 ? 1.5 : 3.5} fill="#737373" />
+      ))}
+
+      {["left", "right"].map((side) => (
+        <g key={side} data-part="clip">
+          <clipPath id={`case-art-clip-${side}`}>
+            <rect
+              x={side === "left" ? CLIP.from : CUT_X}
+              y={CLIP.y}
+              width={side === "left" ? CUT_X - CLIP.from : CLIP.to - CUT_X}
+              height={CLIP.h}
+            />
+          </clipPath>
+          <g clipPath={`url(#case-art-clip-${side})`}>
+            {range(0, 5).map((i) => (
+              <use key={i} href={side === "left" ? "#case-art-wide" : "#case-art-close"} x={CLIP.from + i * 38} y={CLIP.y} width={37.4} height={CLIP.h} />
             ))}
           </g>
+          <rect
+            data-part="outline"
+            x={(side === "left" ? CLIP.from : CUT_X) + 0.6}
+            y={CLIP.y + 0.6}
+            width={(side === "left" ? CUT_X - CLIP.from : CLIP.to - CUT_X) - 1.2}
+            height={CLIP.h - 1.2}
+            fill="none"
+            stroke="#f5f5f5"
+            strokeWidth={1.2}
+          />
+        </g>
+      ))}
+      <rect data-part="later" x={CLIP.to + 3} y={CLIP.y} width={200} height={CLIP.h} fill="#262626" />
+
+      <rect data-part="slot" x={MUSIC.from} y={MUSIC.y} width={MUSIC.to - MUSIC.from} height={MUSIC.h} fill="none" stroke="#f5f5f5" strokeWidth={0.8} strokeDasharray="2.5 2.5" />
+      <clipPath id="case-art-music">
+        <rect data-part="music" y={MUSIC.y} height={MUSIC.h} />
+      </clipPath>
+      <g clipPath="url(#case-art-music)">
+        <rect x={MUSIC.from} y={MUSIC.y} width={MUSIC.to - MUSIC.from} height={MUSIC.h} fill="#f5f5f5" />
+        {range(MUSIC.from + 4, MUSIC.to - 3, 3).map((x) => (
+          <rect key={x} data-part="bar" x={x} width={1.4} fill="#0a0a0a" />
         ))}
-        <rect data-part="blade" x={-0.6} y={-44} width={1.2} height={88} fill="#f5f5f5" />
       </g>
-    </>
+
+      <g data-part="playhead">
+        <path d="M0 24V92" stroke="#0a0a0a" strokeWidth={3.4} />
+        <path d="M0 24V92" stroke="#f5f5f5" strokeWidth={1.4} />
+        <path d="M-4.5 20H4.500V26L0 30.500L-4.5 26Z" fill="#f5f5f5" stroke="#0a0a0a" strokeWidth={0.8} />
+      </g>
+
+      <g data-part="file">
+        <path d="M-15 -20H8L15 -13V20H-15Z" fill="#f5f5f5" />
+        <path d="M8 -20V-13H15Z" fill="#a3a3a3" />
+        <path d="M-3.5 10V-5L8 -8V7" fill="none" stroke="#0a0a0a" strokeWidth={2.2} />
+        <ellipse cx={-6.5} cy={10} rx={3.8} ry={3.1} fill="#0a0a0a" />
+        <ellipse cx={5} cy={7} rx={3.8} ry={3.1} fill="#0a0a0a" />
+      </g>
+      <circle data-part="ring" fill="none" stroke="#f5f5f5" strokeWidth={1} />
+      <g data-part="cursor">
+        <path d="M0 0L4.2 15L7.6 9L14.2 7.200Z" fill="#0a0a0a" stroke="#f5f5f5" strokeWidth={1.5} strokeLinejoin="round" />
+      </g>
+    </g>
   ),
   draw(root, seconds) {
-    const t = seconds % FILM_LOOP;
-    const apart = during(t, 4, 4.7) - during(t, 6.1, 7);
-    const spin = ((t - 4.4) / FILM_LOOP) * Math.PI * 2;
-    const behind = all(root, "behind");
+    const t = seconds % EDIT_LOOP;
+    const one = (name: string) => all(root, name)[0]!;
+    const show = (name: string, amount: number) => one(name).setAttribute("opacity", clamp(amount).toFixed(2));
+    const undone = during(t, 11.4, 12.3); // everything goes back for the next round
+    const playing = during(t, 8.8, 11.4) - undone;
 
-    /** From a place on the ribbon (frames along it, units across it) to the drawing */
-    const at = (along: number, across: number, half: number): Point => {
-      const angle = (along - CUT_AT) * FRAME_ANGLE + spin + half * apart * 0.2;
-      const y = ((along - CUT_AT) / PER_TURN) * PITCH + across + half * apart * 9;
-      return project(see([RADIUS * Math.sin(angle), y, -RADIUS * Math.cos(angle)], 0));
-    };
-    const shape = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
-    /** A rectangle on the ribbon, bent along with it */
-    const patch = (from: number, to: number, top: number, bottom: number, half: number, steps = 3) => {
-      const stops = range(0, steps).map((s) => from + ((to - from) * s) / steps);
-      return shape([...stops.map((a) => at(a, top, half)), ...stops.reverse().map((a) => at(a, bottom, half))]);
-    };
-
-    all(root, "front").forEach((front, i) => {
-      const half = i < CUT_AT ? -1 : 1;
-      const middle = (i + 0.5 - CUT_AT) * FRAME_ANGLE + spin + half * apart * 0.2;
-      const out = see([Math.sin(middle), 0, -Math.cos(middle)], 0);
-      const outside = Math.cos(middle) > -0.12; // which side of the ribbon is seen
-      const el = outside ? front : behind[i]!;
-      front.setAttribute("visibility", outside ? "visible" : "hidden");
-      behind[i]!.setAttribute("visibility", outside ? "hidden" : "visible");
-
-      const side = outside ? 1 : -1;
-      const lit = Math.max(0, side * (out[0] * LIGHT[0] + out[1] * LIGHT[1] + out[2] * LIGHT[2]));
-      const tone = (from: number, gain: number) => {
-        const grey = Math.min(245, Math.round(from + gain * lit));
-        return `rgb(${grey} ${grey} ${grey})`;
-      };
-      const base = outside ? tone(48, 50) : tone(24, 14);
-      const [body, holes, picture, ball] = Array.from(el.children) as [Element, Element, Element, Element];
-
-      const edge = FILM / 2;
-      body.setAttribute("d", patch(i, i + 1, -edge, edge, half));
-      body.setAttribute("fill", base);
-      body.setAttribute("stroke", base);
-      const punched = [0.13, 0.46, 0.79].flatMap((h) => [
-        patch(i + h, i + h + 0.13, -edge + 2.2, -edge + 5.2, half, 1),
-        patch(i + h, i + h + 0.13, edge - 5.2, edge - 2.2, half, 1),
-      ]);
-      holes.setAttribute("d", punched.join(""));
-      // Lit from behind, like a slide
-      picture.setAttribute("d", patch(i + 0.06, i + 0.94, -edge + 7.4, edge - 7.4, half));
-      picture.setAttribute("fill", outside ? tone(150, 150) : tone(50, 50));
-
-      // A ball that bounces from frame to frame, as in a flip book
-      const beat = (((i - seconds * 5) / 8) % 1) + 1;
-      const height = 7.5 - 15 * Math.abs(Math.sin(beat * Math.PI));
-      const round = range(0, 11).map((s): Point => {
-        const a = (s / 12) * Math.PI * 2;
-        return at(i + 0.5 + (Math.cos(a) * 4.6) / (RADIUS * FRAME_ANGLE), height + Math.sin(a) * 4.6, half);
-      });
-      ball.setAttribute("d", shape(round));
-      ball.setAttribute("fill", outside ? "#0a0a0a" : base);
+    // The shot, and the frame around what is kept of it
+    const upright = during(t, 2.3, 3.4) - undone;
+    const w = SHOT.w - (SHOT.w - UPRIGHT) * upright;
+    const [l, r, top, bottom] = [2 - w / 2, 2 + w / 2, SHOT.y, SHOT.y + SHOT.h];
+    const zoom = 1 + 0.07 * playing;
+// Past the cut, the playhead is on the second shot
+    all(root, "picture").forEach((el, i) => {
+      el.setAttribute("transform", `translate(2 -50) scale(${zoom.toFixed(4)}) translate(-2 50)`);
+      el.setAttribute("visibility", (playing > 0.01) === (i === 1) ? "visible" : "hidden");
     });
+    const box = `M${l.toFixed(2)} ${top}H${r.toFixed(2)}V${bottom}H${l.toFixed(2)}Z`;
+    one("crop").setAttribute("d", box);
+    one("outside").setAttribute("d", `M-200 -200H200V200H-200Z${box}`);
+    const at = (f: number) => (l + w * f).toFixed(2);
+    const down = (f: number) => (top + SHOT.h * f).toFixed(2);
+    one("thirds").setAttribute("d", `M${at(1 / 3)} ${top}V${bottom}M${at(2 / 3)} ${top}V${bottom}M${at(0)} ${down(1 / 3)}H${at(1)}M${at(0)} ${down(2 / 3)}H${at(1)}`);
+    show("thirds", 0.75 * (during(t, 1.1, 1.5) - during(t, 3.7, 4.3)));
+    const arm = 9;
+    const [x0, x1, y0, y1] = [l + 0.5, r - 0.5, top + 0.5, bottom - 0.5];
+    one("handles").setAttribute(
+      "d",
+      `M${x0} ${y0 + arm}V${y0}H${x0 + arm}M${x1 - arm} ${y0}H${x1}V${y0 + arm}M${x1} ${y1 - arm}V${y1}H${x1 - arm}M${x0 + arm} ${y1}H${x0}V${y1 - arm}M${x0} -57V-47M${x1} -57V-47`,
+    );
+    move(one("ratio"), r - 27, top + 5);
+    one("ratio").lastElementChild!.textContent = upright > 0.5 ? "9:16" : "16:9";
 
-    // The blade comes down just before the two ends part
-    const blade = all(root, "blade")[0]!;
-    const [x, y] = at(CUT_AT, 0, 0);
-    move(blade, x, y + 26 * during(t, 3.5, 4) - 26);
-    blade.setAttribute("opacity", (during(t, 3.3, 3.6) - during(t, 4, 4.4)).toFixed(2));
+    // Tools: select, cut, crop, music
+    const tool = t < 1.2 ? 0 : t < 4.5 ? 2 : t < 5.9 ? 1 : t < 7.9 ? 3 : 0;
+    move(one("tool"), 0, toolY(tool));
+    all(root, "icon").forEach((el, i) => el.setAttribute("stroke", i === tool ? "#f5f5f5" : "#0a0a0a"));
+
+    // The clip, cut where the playhead stands
+    const cut = during(t, 5.45, 5.8) - undone;
+    all(root, "clip").forEach((el, i) => move(el, (i ? 2.5 : -2.5) * cut));
+    move(one("later"), 2.5 * cut);
+    all(root, "outline").forEach((el, i) => el.setAttribute("opacity", i || cut < 0.05 ? "1" : "0.55"));
+
+    const [x, y] = cursorAt(t);
+    const dragged = t > 6.4;
+    const dropped = during(t, 7.5, 7.8);
+    const music = during(t, 7.55, 8.4) - undone;
+    const waits = t > 11.4 ? undone : 1 - dropped;
+    const home = !dragged || t > 11.4;
+    const size = home ? 1 : 1 - 0.6 * dropped;
+    move(
+      one("file"),
+      home ? 138 : x - 2,
+      (home ? 12 + Math.sin(seconds * 1.6) * 1.5 : y - 10) ,
+      `rotate(${(home ? 6 : 6 - 14 * during(t, 6.4, 7.1)).toFixed(1)}) scale(${size.toFixed(3)})`,
+    );
+    show("file", waits);
+    show("slot", during(t, 6.4, 6.8) - during(t, 7.5, 7.9));
+    // The music spreads both ways from where it was dropped
+    const spread = (to: number) => 36 + (to - 36) * clamp(music);
+    one("music").setAttribute("x", spread(MUSIC.from).toFixed(2));
+    one("music").setAttribute("width", (spread(MUSIC.to) - spread(MUSIC.from)).toFixed(2));
+
+    const head = CUT_X + 96 * playing;
+    const live = t > 8.8 && t < 11.4;
+    move(one("playhead"), head);
+    all(root, "bar").forEach((el, i) => {
+      const near = live ? Math.max(0, 1 - Math.abs(MUSIC.from + 4 + i * 3 - head) / 14) : 0;
+      const h = Math.min(16, (2.5 + 11 * Math.abs(Math.sin(i * 0.62) * Math.cos(i * 0.23 + 0.5))) * (1 + 0.7 * near));
+      el.setAttribute("y", (MUSIC.y + MUSIC.h / 2 - h / 2).toFixed(2));
+      el.setAttribute("height", h.toFixed(2));
+    });
+    const frames = Math.round(112 + (head - CUT_X) * 1.5);
+    const two = (n: number) => String(n).padStart(2, "0");
+    one("time").textContent = `00:${two(Math.floor(frames / 25))}:${two(frames % 25)}`;
+    show("play", live ? 0 : 1);
+    show("pause", live ? 1 : 0);
+
+    // The cursor dips when it presses, and a ring marks the click
+    const click = CLICKS.find((when) => t >= when && t < when + 0.5);
+    const pressed = click !== undefined ? Math.max(0, 1 - (t - click) / 0.25) : DRAGS.some(([from, to]) => t > from && t < to) ? 0.7 : 0;
+    move(one("cursor"), x, y, `scale(${(1 - 0.16 * pressed).toFixed(3)})`);
+    move(one("ring"), x, y);
+    one("ring").setAttribute("r", click === undefined ? "0" : (3 + 24 * (t - click)).toFixed(2));
+    show("ring", click === undefined ? 0 : 1 - (t - click) / 0.5);
   },
 };
 
-const ART: Record<string, Art> = { "video-editing": film, "motion-graphics": motion, "3d": cube };
+const ART: Record<string, Art> = { "video-editing": editing, "motion-graphics": motion, "3d": cube };
 
 export function CaseArt({ slug }: { slug: string }) {
   const ref = useRef<SVGSVGElement>(null);
