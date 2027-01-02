@@ -154,10 +154,10 @@ const editing: Art = {
         <g data-part="camera">
           <g transform="translate(0 -18) scale(0.162) translate(-574 -800)">
             {DRIFTING.map(({ name, x, y, w, h }) => (
-              <image key={name} data-part="drifting" href={`/images/editing/${name}.webp`} x={x} y={y} width={w} height={h} />
+              <image key={name} data-part="drifting" data-src={`/images/editing/${name}.webp`} x={x} y={y} width={w} height={h} />
             ))}
             <g data-part="figure">
-              <image href="/images/editing/figure.webp" x={103} y={260} width={942} height={1079} />
+              <image data-src="/images/editing/figure.webp" x={103} y={260} width={942} height={1079} />
               <clipPath id="case-art-screen">
                 <rect width={100} height={100} rx={12} />
               </clipPath>
@@ -253,7 +253,17 @@ export function CaseArt({ slug }: { slug: string }) {
     const root = ref.current;
     if (!root || !art) return;
     art.draw(root, art.rest);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Pictures in a drawing can't load lazily by themselves
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        root.querySelectorAll<SVGElement>("[data-src]").forEach((el) => el.setAttribute("href", el.dataset.src!));
+      },
+      { rootMargin: "800px" },
+    );
+    near.observe(root);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => near.disconnect();
 
     const link = root.closest("a");
     let clock = 0;
@@ -275,6 +285,7 @@ export function CaseArt({ slug }: { slug: string }) {
     });
     io.observe(root);
     return () => {
+      near.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
     };

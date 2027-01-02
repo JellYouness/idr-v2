@@ -1,12 +1,38 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { CaseArt } from "@/components/ui/CaseArt";
 import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
-// Brings the 3D code, so it loads after the page
 const ItemsArt = dynamic(() => import("@/components/ui/ItemsArt"), { ssr: false });
+
+/** The 3D drawing, whose code and models are only fetched when it is about to scroll into view */
+function LateItemsArt() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        setNear(true);
+      },
+      { rootMargin: "1000px" },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <span ref={ref} className="absolute inset-0 block">
+      {near ? <ItemsArt /> : null}
+    </span>
+  );
+}
 
 type CaseChoicesProps = { items: (Clip & { href: string; text: string; count: number })[]; countWord: string };
 
@@ -28,7 +54,7 @@ export function CaseChoices({ items, countWord }: CaseChoicesProps) {
           >
             <span className="case-choice-window">
               <span className="case-choice-clip">
-                {slug === "3d" ? <ItemsArt /> : <CaseArt slug={slug} />}
+                {slug === "3d" ? <LateItemsArt /> : <CaseArt slug={slug} />}
               </span>
             </span>
             <h3 className="case-choice-title">

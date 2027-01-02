@@ -7,7 +7,7 @@ import { ResumeSection } from "@/components/sections/ResumeSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { StatsSection } from "@/components/sections/StatsSection";
 import { contentFor } from "@/lib/content";
-import type { Lang } from "@/lib/i18n";
+import { pageHref, SITE_URL, type Lang } from "@/lib/i18n";
 import { uiFor } from "@/lib/ui-text";
 
 export function HomePage({ lang }: { lang: Lang }) {
@@ -17,6 +17,20 @@ export function HomePage({ lang }: { lang: Lang }) {
 
   return (
     <main>
+      {/* Who the site is about, in the form search engines read */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: siteMeta.name,
+            jobTitle: siteMeta.roleLine.split("/").map((role) => role.trim()),
+            url: SITE_URL + pageHref(lang),
+            sameAs: [siteMeta.linkedinHref],
+          }),
+        }}
+      />
       <LandingSection site={siteMeta} clips={titleClips} lang={lang} />
       <LandingIntroDivider />
       <IntroSection intro={introContent} site={siteMeta} t={t.about} />

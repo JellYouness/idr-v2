@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "@/app/globals.css";
 import { contentFor } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
+import { shareCard, SITE_URL } from "@/lib/i18n";
 import { uiFor } from "@/lib/ui-text";
+import { KitFonts } from "@/components/layout/KitFonts";
 import { CustomCursor } from "@/components/layout/CustomCursor";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { RevealOnScroll } from "@/components/layout/RevealOnScroll";
@@ -13,16 +15,20 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export function siteMetadata(lang: Lang): Metadata {
   const { siteMeta } = contentFor(lang);
+  const title = `${siteMeta.name} — ${siteMeta.roleLine.replace(/\s+/g, " ")}`;
   return {
-    title: `${siteMeta.name} — ${siteMeta.roleLine}`,
+    metadataBase: new URL(SITE_URL),
+    title,
     description: siteMeta.description,
+    ...shareCard(lang, { title, description: siteMeta.description }),
   };
 }
 
+export const siteViewport: Viewport = { themeColor: "#0a0a0a" };
+
 /**
  * The three weights used at the top of the page, copied from the Adobe kit's
- * stylesheet so they start downloading without waiting for it. If the kit is
- * published again these can change: the site still works, just a bit slower.
+ * stylesheet so they start downloading with the page. The same addresses are in globals.css.
  */
 const FONT_FILES = [
   "https://use.typekit.net/af/26b618/000000000000000077586b59/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3",
@@ -43,10 +49,9 @@ export function SiteLayout({ lang, children }: Readonly<{ lang: Lang; children: 
       <head>
         {/* Adobe Fonts web project with Futura PT (licensed through Adobe). */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://p.typekit.net" />
-        <link rel="stylesheet" href="https://use.typekit.net/ltp5pec.css" />
       </head>
       <body className="min-h-dvh font-sans antialiased">
+        <KitFonts href="https://use.typekit.net/ltp5pec.css" />
         <SectionSideNav t={t.sideNav} />
         <RevealOnScroll />
         <ScrollPlayhead />

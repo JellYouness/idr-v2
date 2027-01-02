@@ -8,7 +8,7 @@ import { ProjectCard } from "@/components/ui/ProjectCard";
 import { ProjectLoop } from "@/components/ui/ProjectLoop";
 import { ProjectVideo } from "@/components/ui/ProjectVideo";
 import { contentFor, workFor } from "@/lib/content";
-import { homeHref, languageLinks, pageHref, type Lang } from "@/lib/i18n";
+import { homeHref, languageLinks, pageHref, shareCard, type Lang } from "@/lib/i18n";
 import { uiFor } from "@/lib/ui-text";
 import type { Project } from "@/lib/types";
 
@@ -20,10 +20,16 @@ export function projectSlugs() {
 export function projectMetadata(lang: Lang, slug: string): Metadata {
   const project = find(lang, slug);
   if (!project) return {};
+  const title = `${project.title} — ${contentFor(lang).siteMeta.name}`;
+  const isCase = workFor(lang).cases.some((c) => c.slug === slug);
+  const picture = `/projects/${project.media ?? slug}-hero-1.webp`;
+  // Upright pictures would be cut badly in a share card, which is wide
+  const image = isCase || project.ratio <= 1 ? undefined : { url: picture, width: 1280, height: Math.round(1280 / Math.max(project.ratio, 16 / 9)) };
   return {
-    title: `${project.title} — ${contentFor(lang).siteMeta.name}`,
+    title,
     description: project.about,
     alternates: languageLinks(lang, slug),
+    ...shareCard(lang, { title, description: project.about, slug, image }),
   };
 }
 
@@ -98,6 +104,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {
                 width={1280}
                 height={Math.round(1280 / heroRatio)}
                 priority
+                fetchPriority={n === 1 ? "high" : "auto"}
                 // The clip clicked on the home page grows into this picture
                 className={`w-full object-cover ${n === Math.ceil(project.heroes / 2) ? "project-hero" : ""}`}
                 style={{ aspectRatio: heroRatio }}

@@ -91,6 +91,7 @@ export default function ItemsArt() {
     } catch {
       return; // no 3D on this device: the window stays plain
     }
+    renderer.debug.checkShaderErrors = false; // asking would make the page wait for the graphics card
     renderer.autoClear = false;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the greys are written as seen
 
@@ -180,8 +181,7 @@ export default function ItemsArt() {
     });
 
     const stop = new AbortController();
-    const load = () =>
-      fetch("/models/items.bin", { signal: stop.signal })
+    fetch("/models/items.bin", { signal: stop.signal })
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`items.bin: ${r.status}`))))
       .then((data) => {
         shapes = read(data);
@@ -201,20 +201,8 @@ export default function ItemsArt() {
         if (!stop.signal.aborted) console.error(error);
       });
 
-    // The items are only fetched once the visitor comes near
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        near.disconnect();
-        void load();
-      },
-      { rootMargin: "1000px" },
-    );
-    near.observe(box);
-
     return () => {
       stop.abort();
-      near.disconnect();
       size.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);

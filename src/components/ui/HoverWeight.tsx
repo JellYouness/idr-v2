@@ -79,7 +79,8 @@ export function HoverWeight({ text }: HoverWeightProps) {
   const words = text.split(" ");
 
   return (
-    <span ref={rootRef} aria-label={text} className="inline">
+    <span ref={rootRef} className="inline">
+      <span className="sr-only">{text}</span>
       {words.map((word, w) => (
         <span key={w} aria-hidden>
           <span className="inline-block whitespace-nowrap">

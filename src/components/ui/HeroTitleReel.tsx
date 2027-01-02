@@ -36,7 +36,10 @@ export function HeroTitleReel({ id, text, clips, seeProject }: HeroTitleReelProp
   useEffect(() => {
     const root = rootRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setStarted(true);
+    // The text and its fonts get the connection first, then the clips
+    const start = () => setStarted(true);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     let visible = true;
     const io = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
@@ -61,6 +64,7 @@ export function HeroTitleReel({ id, text, clips, seeProject }: HeroTitleReelProp
       setTurn((t) => t + 1);
     }, 100);
     return () => {
+      window.removeEventListener("load", start);
       window.clearInterval(timer);
       root.removeEventListener("pointermove", onInput);
       root.removeEventListener("focusin", onInput);
@@ -95,7 +99,7 @@ export function HeroTitleReel({ id, text, clips, seeProject }: HeroTitleReelProp
                     <a
                       key={clip.src}
                       href={clip.href}
-                      aria-label={`${clip.title}, ${seeProject}`}
+                      aria-label={`${[clip.title, clip.year].filter(Boolean).join(" ")}, ${seeProject}`}
                       inert={!open}
                       className="title-reel-card"
                       onClick={(e) => markProjectClip(e.currentTarget.querySelector("video"))}
