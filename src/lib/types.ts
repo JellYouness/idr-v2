@@ -28,8 +28,8 @@ export interface Project {
   year?: string;
   about: string;
   info: { label: string; value: string }[];
-  /** The whole video, with sound */
-  video: string;
+  /** The whole video, with sound; a case can do without */
+  video?: string;
   ratio: number;
   /** The first sits under the video, the others under the loops */
   notes: { title: string; text: string }[];

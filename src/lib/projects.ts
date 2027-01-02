@@ -1142,7 +1142,7 @@ export const projects: Project[] = [
 
 /**
  * The three cases in the Projects section. Each has the same kind of page,
- * with its projects on it and a selection video under them.
+ * with its projects on it and, for some, a selection video under them.
  */
 export const cases: Case[] = [
   {
@@ -1156,14 +1156,8 @@ export const cases: Case[] = [
       { label: "Tools", value: "After Effects, Illustrator, Photoshop" },
       { label: "Made for", value: "Instagram, TikTok, Facebook, YouTube" },
     ],
-    video: "/videos/Motion%20graphic.mp4",
     ratio: 9 / 16,
-    notes: [
-      {
-        title: "More in ten seconds",
-        text: "Still pictures, cut apart and put back together as small worlds. A horse and a pink car cross the same courtyard, and flowers light up around the bottles at night.",
-      },
-    ],
+    notes: [],
     heroes: 3,
     loops: 0,
     includes: [

@@ -134,15 +134,19 @@ export default async function ProjectPage({ params }: PageProps) {
           </section>
         ) : null}
 
-        <ProjectVideo
-          src={project.video}
-          poster={upright || project.ratio > 2 ? `${media}-hero-1.webp` : `${media}-still-1.webp`}
-          ratio={project.ratio}
-          title={project.title}
-          loop={!ownCase && project.loops === 0}
-        />
+        {project.video ? (
+          <ProjectVideo
+            src={project.video}
+            poster={upright || project.ratio > 2 ? `${media}-hero-1.webp` : `${media}-still-1.webp`}
+            ratio={project.ratio}
+            title={project.title}
+            loop={!ownCase && project.loops === 0}
+          />
+        ) : null}
 
-        <Note {...project.notes[0]!} />
+        {project.notes.slice(0, 1).map((note) => (
+          <Note key={note.title} {...note} />
+        ))}
 
         {project.loops ? (
           <div className={`grid gap-2 md:gap-4 ${upright ? "grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2"}`}>
