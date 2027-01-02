@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * Animated drawings for the three kinds of work, each showing the craft itself:
- * a floating figure with an edit on its screen, a shape on its motion path, a cube from
+ * a floating figure above its timeline, a shape on its motion path, a cube from
  * wireframe to render. Drawn around (0, 0): what matters stays within 85 units of the middle,
  * and the sides only show when the window around it opens wider.
  * They move only while on screen, faster under the mouse; with reduced motion
@@ -218,7 +218,7 @@ const cube: Art = {
   },
 };
 
-/* ---------- Video editing: a floating figure with a screen for a head, and an edit playing on it ---------- */
+/* ---------- Video editing: a floating figure with a screen for a head, above its timeline ---------- */
 
 /** Pieces that drift around the figure, placed by their pixels in the original picture */
 const DRIFTING = [
@@ -227,9 +227,10 @@ const DRIFTING = [
   { name: "key-large", x: 341, y: 1034, w: 122, h: 116, sway: 24, turn: 12, every: 7.5 },
   { name: "key-low", x: 689, y: 1280, w: 36, h: 36, sway: 34, turn: 50, every: 5.5 },
 ];
-/** Clips on the screen's two tracks: [track, from, to] */
-const CLIPS: [number, number, number][] = [[0, 8, 34], [0, 37, 66], [0, 69, 92], [1, 20, 52], [1, 55, 80]];
-const SCREEN_LOOP = 4;
+/** Clips of the timeline, from and to; the outer ones only show when the window opens wider */
+const CLIPS: [number, number][] = [[-250, -162], [-159, -88], [-85, -38], [-35, 22], [25, 52], [55, 85], [88, 150], [153, 250]];
+const TIMELINE_Y = 96;
+const EDIT_LOOP = 7;
 /** A slow swing between -1 and 1 */
 const swing = (seconds: number, every: number, offset = 0) => Math.sin((seconds / every) * Math.PI * 2 + offset);
 
@@ -242,7 +243,7 @@ const editing: Art = {
         <stop offset={1} stopColor="#0a0a0a" />
       </radialGradient>
       <circle r={125} fill="url(#case-art-glow)" />
-      <g transform="scale(0.182) translate(-574 -800)">
+      <g transform="translate(0 -18) scale(0.162) translate(-574 -800)">
         {DRIFTING.map(({ name, x, y, w, h }) => (
           <image key={name} data-part="drifting" href={`/images/editing/${name}.webp`} x={x} y={y} width={w} height={h} />
         ))}
@@ -254,16 +255,16 @@ const editing: Art = {
           <g transform="matrix(1.07 0.83 -0.74 1.1 428 335)" clipPath="url(#case-art-screen)">
             <rect width={100} height={100} fill="#0a0a0a" />
             <g data-part="glitch">
-              <path d="M38 10V44L68 27Z" fill="#f5f5f5" />
-              {CLIPS.map(([track, from, to]) => (
-                <rect key={`${track}-${from}`} data-part="clip" x={from} y={track ? 76 : 56} width={to - from} height={15} />
-              ))}
-              <rect data-part="playhead" y={50} width={4} height={46} fill="#f5f5f5" stroke="#0a0a0a" strokeWidth={2} />
+              <path d="M34 26V74L76 50Z" fill="#f5f5f5" />
             </g>
             <rect data-part="scan" width={100} height={16} fill="#f5f5f5" opacity={0.14} />
           </g>
         </g>
       </g>
+      {CLIPS.map(([from, to]) => (
+        <rect key={from} data-part="clip" x={from} y={TIMELINE_Y - 7} width={to - from} height={14} />
+      ))}
+      <rect data-part="playhead" x={-1.75} y={TIMELINE_Y - 14} width={3.5} height={28} fill="#f5f5f5" stroke="#0a0a0a" strokeWidth={1.5} />
     </>
   ),
   draw(root, seconds) {
@@ -279,17 +280,20 @@ const editing: Art = {
       );
     });
 
-    // The edit on the screen: each clip lights up as the playhead goes over it
-    const t = seconds % SCREEN_LOOP;
-    const head = 4 + (t / (SCREEN_LOOP - 0.5)) * 92;
-    move(all(root, "playhead")[0]!, Math.min(head, 92));
+    // The playhead goes along the clips, lights up the one it is on, and glides back
+    const t = seconds % EDIT_LOOP;
+    const end = EDIT_LOOP - 1;
+    const head = -80 + 160 * (t < end ? t / end : 1 - during(t, end, EDIT_LOOP));
+    move(all(root, "playhead")[0]!, head);
+    let on = 0;
     all(root, "clip").forEach((el, i) => {
-      const [, from, to] = CLIPS[i]!;
-      el.setAttribute("fill", head >= from && head <= to ? "#f5f5f5" : "#6e6e6e");
+      const [from, to] = CLIPS[i]!;
+      if (head >= from - 1.5 && head < to + 1.5) on = head - from;
+      el.setAttribute("fill", head >= from - 1.5 && head < to + 1.5 ? "#f5f5f5" : "#4a4a4a");
     });
     move(all(root, "scan")[0]!, 0, ((seconds * 45) % 130) - 16);
-    // A short jump of the picture before it starts again
-    const jump = t > SCREEN_LOOP - 0.4 ? Math.round(swing(t, 0.19) * 2) * 6 : 0;
+    // At each cut the picture on the screen jumps
+    const jump = on < 4 ? (on < 2 ? 9 : -6) : 0;
     move(all(root, "glitch")[0]!, jump, jump / 3);
   },
 };
