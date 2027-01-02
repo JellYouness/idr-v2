@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { CaseChoices } from "@/components/ui/CaseChoices";
-import { sectionTitleImageClassName } from "@/lib/section-title-image";
+import { HoverWeight } from "@/components/ui/HoverWeight";
 import { workFor } from "@/lib/content";
 import { pageHref, type Lang } from "@/lib/i18n";
 import { uiFor } from "@/lib/ui-text";
@@ -27,14 +26,9 @@ export function PortfolioSection({ content, site, lang }: PortfolioSectionProps)
         <h2
           id="work-title"
           data-reveal
-          className="relative m-0 mb-10 p-0 font-[inherit] font-normal leading-none"
+          className="mb-10 text-balance text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
         >
-          <Image
-            {...t.work.titleImage}
-            alt={t.work.title}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-              className={`block ${sectionTitleImageClassName}`}
-          />
+          <HoverWeight text={t.work.title} />
         </h2>
 
         <CaseChoices

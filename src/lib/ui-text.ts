@@ -20,7 +20,6 @@ const en = {
   services: { cta: "Tell me about your video", tools: "Tools" },
   work: {
     title: "Projects",
-    titleImage: { src: "/images/project.png", width: 1600, height: 358 },
     count: "projects",
     start: "Start a project",
     seeProject: "see the project",
@@ -33,7 +32,6 @@ const en = {
     soundOn: "Turn sound on",
     soundOff: "Turn sound off",
   },
-  resume: { titleImage: { src: "/images/Resume.png", width: 1600, height: 289 } },
   contact: {
     title: "Got footage that needs editing?",
     intro:
@@ -90,7 +88,6 @@ const fr: typeof en = {
   services: { cta: "Parlez-moi de votre vidéo", tools: "Outils" },
   work: {
     title: "Projets",
-    titleImage: { src: "/images/projets.png", width: 1600, height: 413 },
     count: "projets",
     start: "Lancer un projet",
     seeProject: "voir le projet",
@@ -103,7 +100,6 @@ const fr: typeof en = {
     soundOn: "Activer le son",
     soundOff: "Couper le son",
   },
-  resume: { titleImage: { src: "/images/cv-title.svg", width: 1094, height: 465 } },
   contact: {
     title: "Des rushes à monter ?",
     intro:

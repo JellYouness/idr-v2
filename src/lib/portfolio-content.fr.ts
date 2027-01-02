@@ -92,8 +92,8 @@ export const servicesContent: ServicesContent = {
 
 export const resumeContent: ResumeContent = {
   ...en.resumeContent,
-  sectionTitle: "CV",
-  titleOutline: "CV.",
+  sectionTitle: "Éducation",
+  titleOutline: "Éducation.",
   skillsTitle: "Outils",
   educationTitle: "Formation",
   experienceTitle: "Expérience",

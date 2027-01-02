@@ -3,18 +3,15 @@ import { HoverWeight } from "@/components/ui/HoverWeight";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SkillBadge } from "@/components/ui/SkillBadge";
-import { sectionTitleImageClassName } from "@/lib/section-title-image";
 import type { ResumeContent, SiteMeta } from "@/lib/types";
 
 type ResumeSectionProps = {
   resume: ResumeContent;
   /** The full resume, a PDF in public/ */
   resumeCta: SiteMeta["resumeCta"];
-  /** The title, drawn */
-  titleImage: { src: string; width: number; height: number };
 };
 
-export function ResumeSection({ resume, resumeCta, titleImage }: ResumeSectionProps) {
+export function ResumeSection({ resume, resumeCta }: ResumeSectionProps) {
   return (
     <Section id="resume" ariaLabelledby="resume-title" tone="dark">
       <Container>
@@ -29,14 +26,9 @@ export function ResumeSection({ resume, resumeCta, titleImage }: ResumeSectionPr
           <h2
             id="resume-title"
             data-reveal
-            className="relative m-0 p-0 font-[inherit] font-normal leading-none"
+            className="text-balance text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-6xl"
           >
-            <Image
-              {...titleImage}
-              alt={resume.sectionTitle}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className={`block brightness-0 invert ${sectionTitleImageClassName}`}
-            />
+            <HoverWeight text={resume.sectionTitle} />
           </h2>
         </div>
 

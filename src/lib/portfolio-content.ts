@@ -124,7 +124,7 @@ export const servicesContent: ServicesContent = {
 };
 
 export const resumeContent: ResumeContent = {
-  sectionTitle: "Resume!",
+  sectionTitle: "Resume",
   titleOutline: "Resume.",
   skillsTitle: "Tools",
   educationTitle: "Education",

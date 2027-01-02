@@ -23,7 +23,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       <StatsSection stats={statsContent} label={t.stats.label} />
       <ServicesSection services={servicesContent} t={t.services} />
       <PortfolioSection content={portfolioSectionContent} site={siteMeta} lang={lang} />
-      <ResumeSection resume={resumeContent} resumeCta={siteMeta.resumeCta} titleImage={t.resume.titleImage} />
+      <ResumeSection resume={resumeContent} resumeCta={siteMeta.resumeCta} />
       <ContactSection site={siteMeta} t={t.contact} />
       <LandingIntroDivider />
       {/* <GallerySection items={galleryContent} video={showcaseVideo} /> */}
