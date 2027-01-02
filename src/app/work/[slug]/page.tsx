@@ -122,7 +122,9 @@ export default async function ProjectPage({ params }: PageProps) {
             <h2 id="case-projects" className="sr-only">
               Projects
             </h2>
-            <ul className="grid gap-x-4 gap-y-10 md:grid-cols-2 md:gap-y-14">
+            <ul
+              className={`grid gap-x-4 gap-y-10 md:grid-cols-2 md:gap-y-14 ${inside.length > 6 ? "lg:grid-cols-3" : ""} ${allUpright(inside) ? "grid-cols-2" : ""}`}
+            >
               {inside.map((item) => (
                 <li key={item.slug} data-reveal>
                   <ProjectCard project={item} ratio={allUpright(inside) ? 4 / 5 : 4 / 3} />

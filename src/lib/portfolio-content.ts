@@ -192,8 +192,8 @@ export const resumeContent: ResumeContent = {
 
 export const portfolioSectionContent: PortfolioSectionContent = {
   clips: [
-    { slug: "video-editing", title: "Video editing", text: "Ads, YouTube, podcasts", src: "/projects/case-video-editing.mp4", poster: "/projects/case-video-editing.webp", ratio: 9 / 16 },
-    { slug: "motion-graphics", title: "Motion graphics", text: "Brand stories, promos", src: "/projects/case-motion-graphics.mp4", poster: "/projects/case-motion-graphics.webp", ratio: 9 / 16 },
+    { slug: "video-editing", title: "Video editing", text: "Ads, product films", src: "/projects/case-video-editing.mp4", poster: "/projects/case-video-editing.webp", ratio: 9 / 16 },
+    { slug: "motion-graphics", title: "Motion graphics", text: "Brand stories, YouTube", src: "/projects/case-motion-graphics.mp4", poster: "/projects/case-motion-graphics.webp", ratio: 9 / 16 },
     { slug: "3d", title: "3D", text: "Product animation", src: "/projects/case-3d.mp4", poster: "/projects/case-3d.webp", ratio: 9 / 16 },
   ],
   beforeAfter: {

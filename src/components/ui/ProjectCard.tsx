@@ -14,7 +14,7 @@ export function ProjectCard({ project, ratio }: ProjectCardProps) {
       <span className="flex gap-1 overflow-hidden" style={{ aspectRatio: ratio }}>
         {parts.map((n) => (
           <span key={n} className="min-w-0 flex-1">
-            <ProjectLoop src={`${media}-loop-${n}.mp4`} poster={`${media}-loop-${n}.webp`} />
+            <ProjectLoop src={`${media}-loop-${n}.mp4`} poster={`${media}-loop-${n}.webp`} onHover />
           </span>
         ))}
       </span>
