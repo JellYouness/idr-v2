@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { NavLink } from "@/lib/types";
+import type { UiText } from "@/lib/ui-text";
 
 /**
  * Phone menu: one button, and a full-screen sheet that drops from the top in
@@ -11,14 +12,14 @@ import type { NavLink } from "@/lib/types";
 
 const CLOSE_MS = 650; // matches the sheet's way out in globals.css
 
-type MobileMenuProps = { links: NavLink[]; email: string; linkedinHref: string };
+type MobileMenuProps = { links: NavLink[]; email: string; linkedinHref: string; t: UiText["menu"]; languages: ReactNode };
 
-function ToggleLabel() {
+function ToggleLabel({ t }: { t: UiText["menu"] }) {
   return (
     <>
       <span className="menu-toggle-text">
-        <span>Menu</span>
-        <span>Close</span>
+        <span>{t.menu}</span>
+        <span>{t.close}</span>
       </span>
       <svg viewBox="0 0 14 14" className="menu-toggle-icon">
         <path d="M7 0V14M0 7H14" />
@@ -27,7 +28,7 @@ function ToggleLabel() {
   );
 }
 
-export function MobileMenu({ links, email, linkedinHref }: MobileMenuProps) {
+export function MobileMenu({ links, email, linkedinHref, t, languages }: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -87,17 +88,17 @@ export function MobileMenu({ links, email, linkedinHref }: MobileMenuProps) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={mounted}
-        aria-label="Open menu"
+        aria-label={t.open}
         className="menu-toggle"
         onClick={() => setMounted(true)}
       >
-        <ToggleLabel />
+        <ToggleLabel t={t} />
       </button>
 
       {mounted ? (
         <dialog
           ref={dialogRef}
-          aria-label="Menu"
+          aria-label={t.menu}
           className={`menu-sheet ${open ? "is-open" : ""}`}
           onCancel={(e) => {
             e.preventDefault();
@@ -106,8 +107,9 @@ export function MobileMenu({ links, email, linkedinHref }: MobileMenuProps) {
         >
           <div aria-hidden className="menu-sheet-layer" />
           <div className="menu-sheet-panel">
-            <button type="button" aria-label="Close menu" className="menu-toggle" onClick={() => close()}>
-              <ToggleLabel />
+            {languages}
+            <button type="button" aria-label={t.shut} className="menu-toggle" onClick={() => close()}>
+              <ToggleLabel t={t} />
             </button>
             <ul className="menu-sheet-links">
               {links.map(({ href, label }, i) => (

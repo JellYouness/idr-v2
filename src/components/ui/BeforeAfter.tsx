@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { UiText } from "@/lib/ui-text";
 
 /**
  * One shot before and after editing, split by a line that follows the mouse
@@ -12,9 +13,9 @@ import { useEffect, useRef, useState } from "react";
 const REST = 0.5;
 const KEY_STEP = 0.05;
 
-type BeforeAfterProps = { src: string; poster: string; title: string };
+type BeforeAfterProps = { src: string; poster: string; title: string; t: UiText["compare"] };
 
-export function BeforeAfter({ src, poster, title }: BeforeAfterProps) {
+export function BeforeAfter({ src, poster, title, t }: BeforeAfterProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -138,18 +139,18 @@ export function BeforeAfter({ src, poster, title }: BeforeAfterProps) {
     <div className="relative">
       <div ref={frameRef} data-cursor="compare" className="before-after">
         <video ref={videoRef} src={src} muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
-        <canvas ref={canvasRef} width={1280} height={720} role="img" aria-label={`${title}, before and after editing`} />
+        <canvas ref={canvasRef} width={1280} height={720} role="img" aria-label={`${title}, ${t.picture}`} />
         <span className="before-after-label left-4" style={{ opacity: "var(--before)" }}>
-          Before
+          {t.before}
         </span>
         <span className="before-after-label right-4" style={{ opacity: "var(--after)" }}>
-          After
+          {t.after}
         </span>
         <div
           ref={lineRef}
           role="slider"
           tabIndex={0}
-          aria-label="Compare before and after"
+          aria-label={t.slider}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={50}
@@ -167,7 +168,7 @@ export function BeforeAfter({ src, poster, title }: BeforeAfterProps) {
         aria-pressed={!muted}
         className="absolute bottom-3 right-3 bg-black/60 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-black"
       >
-        {muted ? "Turn sound on" : "Turn sound off"}
+        {muted ? t.soundOn : t.soundOff}
       </button>
     </div>
   );

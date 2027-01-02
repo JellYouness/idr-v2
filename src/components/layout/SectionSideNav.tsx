@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { UiText } from "@/lib/ui-text";
 
 const NAV_ITEMS = [
-  { id: "top", slug: "TOP", surface: "dark" as const },
-  { id: "about", slug: "ABOUT", surface: "light" as const },
-  { id: "services", slug: "SERVICES", surface: "dark" as const },
-  { id: "work", slug: "WORK", surface: "light" as const },
-  { id: "resume", slug: "RESUME", surface: "dark" as const },
-  { id: "contact", slug: "CONTACT", surface: "light" as const },
+  { id: "top", surface: "dark" as const },
+  { id: "about", surface: "light" as const },
+  { id: "services", surface: "dark" as const },
+  { id: "work", surface: "light" as const },
+  { id: "resume", surface: "dark" as const },
+  { id: "contact", surface: "light" as const },
 ] as const;
 
 type NavSectionId = (typeof NAV_ITEMS)[number]["id"];
@@ -27,7 +28,7 @@ function pickActiveSection(): NavSectionId {
   return active;
 }
 
-export function SectionSideNav() {
+export function SectionSideNav({ t }: { t: UiText["sideNav"] }) {
   const [activeId, setActiveId] = useState<NavSectionId>(NAV_ITEMS[0].id);
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export function SectionSideNav() {
 
   return (
     <nav
-      aria-label="Current section"
+      aria-label={t.label}
       aria-live="polite"
       aria-atomic="true"
       className="pointer-events-none fixed right-0 top-1/2 z-50 hidden -translate-y-1/2 md:block md:pointer-events-auto"
@@ -103,9 +104,9 @@ export function SectionSideNav() {
             linkTone,
           ].join(" ")}
           aria-current="location"
-          aria-label={`Current section: ${item.slug} | ${part}`}
+          aria-label={`${t.label}: ${t.names[item.id]} | ${part}`}
         >
-          <span>{item.slug}</span>
+          <span>{t.names[item.id]}</span>
           <span className={["mx-1 font-normal transition-colors duration-300", pipeTone].join(" ")} aria-hidden>
             |
           </span>

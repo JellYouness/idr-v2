@@ -1,12 +1,12 @@
 import type { StatsContent } from "@/lib/types";
 
-type StatsSectionProps = { stats: StatsContent };
+type StatsSectionProps = { stats: StatsContent; label: string };
 
 /**
  * A band of big figures that float past at different speeds, closed by a
  * line of text that slides sideways as the page scrolls.
  */
-export function StatsSection({ stats }: StatsSectionProps) {
+export function StatsSection({ stats, label }: StatsSectionProps) {
   const line = Array.from({ length: 4 }, () => stats.marquee.join("  ·  ")).join("  ·  ");
   // Each figure floats at its own depth and sits at its own height.
   const layout = [
@@ -18,7 +18,7 @@ export function StatsSection({ stats }: StatsSectionProps) {
 
   return (
     <section
-      aria-label="In numbers"
+      aria-label={label}
       className="section-tone-dark relative overflow-hidden bg-background pt-6 pb-20 text-foreground md:pt-10 md:pb-28"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-14 px-6 py-20 md:px-10 lg:grid-cols-4 lg:py-28">

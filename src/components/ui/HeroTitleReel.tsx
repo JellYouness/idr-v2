@@ -17,7 +17,7 @@ const HOLD_MS = 2000; // from one change to the next, including the 0.6s move
 const WAIT_MS = 3000; // a clip under a mouse that has stopped moving waits this long at most
 const LETTER_STAGGER_MS = 45;
 
-type HeroTitleReelProps = { id?: string; text: string; clips: Clip[] };
+type HeroTitleReelProps = { id?: string; text: string; clips: (Clip & { href: string })[]; seeProject: string };
 
 type Turn = { slot: number; clip: number };
 
@@ -27,7 +27,7 @@ type Turn = { slot: number; clip: number };
  */
 const SLOTS = [3, 6, 1, 4, 7, 2, 5];
 
-export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
+export function HeroTitleReel({ id, text, clips, seeProject }: HeroTitleReelProps) {
   const rootRef = useRef<HTMLHeadingElement>(null);
   const [turn, setTurn] = useState(0);
   const [started, setStarted] = useState(false);
@@ -94,8 +94,8 @@ export function HeroTitleReel({ id, text, clips }: HeroTitleReelProps) {
                   {clip ? (
                     <a
                       key={clip.src}
-                      href={`/work/${clip.slug}`}
-                      aria-label={`${clip.title}, see the project`}
+                      href={clip.href}
+                      aria-label={`${clip.title}, ${seeProject}`}
                       inert={!open}
                       className="title-reel-card"
                       onClick={(e) => markProjectClip(e.currentTarget.querySelector("video"))}

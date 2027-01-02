@@ -1,16 +1,17 @@
 import { ProjectLoop } from "@/components/ui/ProjectLoop";
+import { pageHref, type Lang } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
 
-type ProjectCardProps = { project: Project; ratio: number };
+type ProjectCardProps = { project: Project; ratio: number; lang: Lang };
 
 /** Link to a project: its loop plays in a frame of the given shape. */
-export function ProjectCard({ project, ratio }: ProjectCardProps) {
+export function ProjectCard({ project, ratio, lang }: ProjectCardProps) {
   const media = `/projects/${project.media ?? project.slug}`;
   // An upright video in a wide frame: two or three parts of it, side by side
   const parts = project.ratio < 1 && ratio > 1 ? (ratio > 1.5 ? [1, 2, 3] : [1, 2]) : [project.card ?? 1];
 
   return (
-    <a href={`/work/${project.slug}`} data-cursor="view" className="group block">
+    <a href={pageHref(lang, project.slug)} data-cursor="view" className="group block">
       <span className="flex gap-1 overflow-hidden" style={{ aspectRatio: ratio }}>
         {parts.map((n) => (
           <span key={n} className="min-w-0 flex-1">

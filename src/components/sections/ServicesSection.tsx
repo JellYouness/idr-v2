@@ -5,12 +5,14 @@ import { Section } from "@/components/layout/Section";
 import { SkillIcon } from "@/components/ui/SkillIcon";
 import { toolLabels } from "@/lib/portfolio-content";
 import type { ServicesContent } from "@/lib/types";
+import type { UiText } from "@/lib/ui-text";
 
 type ServicesSectionProps = {
   services: ServicesContent;
+  t: UiText["services"];
 };
 
-export function ServicesSection({ services }: ServicesSectionProps) {
+export function ServicesSection({ services, t }: ServicesSectionProps) {
   return (
     <Section id="services" ariaLabelledby="services-title" tone="dark">
       <Container>
@@ -30,7 +32,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
               href="#contact"
               className="mt-8 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.12em] text-foreground underline decoration-foreground/40 underline-offset-[6px] transition-colors hover:decoration-foreground"
             >
-              Tell me about your video
+              {t.cta}
               <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M2 8h11M9 4l4 4-4 4" strokeLinecap="square" />
               </svg>
@@ -56,7 +58,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                   {service.description}
                 </p>
                 <ul
-                  aria-label="Tools"
+                  aria-label={t.tools}
                   className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted"
                 >
                   {service.tools.map((tool) => (

@@ -4,20 +4,20 @@ import { ProjectLoop } from "@/components/ui/ProjectLoop";
 import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
-type CaseChoicesProps = { items: (Clip & { text: string; count: number })[] };
+type CaseChoicesProps = { items: (Clip & { href: string; text: string; count: number })[]; countWord: string };
 
 /**
  * The kinds of work, side by side and all in view. Each picture is a window
  * onto its clip: the one under the mouse opens wider while the others close a
  * little, the way the gap in the hero title does. Stacked on phones.
  */
-export function CaseChoices({ items }: CaseChoicesProps) {
+export function CaseChoices({ items, countWord }: CaseChoicesProps) {
   return (
     <ul className="case-choices">
-      {items.map(({ slug, title, text, count, src, poster }) => (
+      {items.map(({ slug, href, title, text, count, src, poster }) => (
         <li key={slug}>
           <a
-            href={`/work/${slug}`}
+            href={href}
             data-cursor="view"
             className="case-choice"
             onClick={(e) => markProjectClip(e.currentTarget.querySelector<HTMLElement>(".case-choice-window"))}
@@ -38,7 +38,7 @@ export function CaseChoices({ items }: CaseChoicesProps) {
             <span className="case-choice-foot">
               <span className="truncate">{text}</span>
               <span className="whitespace-nowrap text-foreground">
-                {count} projects <span aria-hidden className="case-choice-arrow">→</span>
+                {count} {countWord} <span aria-hidden className="case-choice-arrow">→</span>
               </span>
             </span>
           </a>

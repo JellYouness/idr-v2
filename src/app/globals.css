@@ -311,6 +311,44 @@ body {
   }
 }
 
+/* Language in the top menu (LanguageSwitch): "EN" rolls to "FR", letter by letter */
+.lang-roll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.lang-roll > span {
+  display: flex;
+}
+
+.lang-roll > span + span {
+  position: absolute;
+  inset: 0;
+}
+
+.lang-roll > span > span {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms);
+}
+
+.lang-roll > span + span > span {
+  transform: translateY(110%);
+}
+
+.hero-nav-link:is(:hover, :focus-visible) .lang-roll > span > span {
+  transform: translateY(-110%);
+}
+
+.hero-nav-link:is(:hover, :focus-visible) .lang-roll > span + span > span {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-roll > span > span {
+    transition: none;
+  }
+}
+
 /* ---------- Phone menu (MobileMenu) ---------- */
 .menu-toggle {
   display: flex;
@@ -402,6 +440,28 @@ body {
   right: 1.5rem;
 }
 
+.lang-list {
+  position: absolute;
+  top: 2rem;
+  left: 1.5rem;
+  display: flex;
+  margin: -0.875rem -0.625rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.025em;
+}
+
+.lang-list a {
+  display: block;
+  padding: 0.875rem 0.625rem;
+  color: #737373;
+}
+
+.lang-list a[aria-current] {
+  color: inherit;
+}
+
 .menu-sheet.is-open .menu-toggle-text > span {
   transform: translateY(-110%);
 }
@@ -462,6 +522,10 @@ body {
 
   .menu-sheet-panel > .menu-toggle {
     right: 2.5rem;
+  }
+
+  .lang-list {
+    left: 2.5rem;
   }
 }
 
@@ -588,6 +652,11 @@ body {
   line-height: 0.95;
   letter-spacing: -0.04em;
   text-transform: uppercase;
+}
+
+/* Room for the accents on capitals */
+:lang(fr) :is(.case-choice-title, .project-title) {
+  line-height: 1.08;
 }
 
 .case-choice-foot {

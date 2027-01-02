@@ -4,15 +4,17 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SkillBadge } from "@/components/ui/SkillBadge";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
-import type { ResumeContent } from "@/lib/types";
+import type { ResumeContent, SiteMeta } from "@/lib/types";
 
 type ResumeSectionProps = {
   resume: ResumeContent;
-  /** Public path to the full resume PDF */
-  resumeHref: string;
+  /** The full resume, a PDF in public/ */
+  resumeCta: SiteMeta["resumeCta"];
+  /** The title, drawn */
+  titleImage: { src: string; width: number; height: number };
 };
 
-export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
+export function ResumeSection({ resume, resumeCta, titleImage }: ResumeSectionProps) {
   return (
     <Section id="resume" ariaLabelledby="resume-title" tone="dark">
       <Container>
@@ -30,10 +32,8 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
             className="relative m-0 p-0 font-[inherit] font-normal leading-none"
           >
             <Image
-              src="/images/Resume.png"
+              {...titleImage}
               alt={resume.sectionTitle}
-              width={640}
-              height={128}
               sizes="(min-width: 1024px) 50vw, 100vw"
               className={`block brightness-0 invert ${sectionTitleImageClassName}`}
             />
@@ -124,13 +124,13 @@ export function ResumeSection({ resume, resumeHref }: ResumeSectionProps) {
 
         <div className="mt-14 flex justify-center">
           <a
-            href={resumeHref}
+            href={resumeCta.href}
             target="_blank"
             rel="noopener noreferrer"
             data-magnetic
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-white bg-transparent px-10 py-4 text-center text-sm font-medium text-white transition-colors duration-300 ease-out hover:bg-white hover:text-black focus-visible:bg-white focus-visible:text-black"
           >
-            Download my CV
+            {resumeCta.label}
           </a>
         </div>
       </Container>

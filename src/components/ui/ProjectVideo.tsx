@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 
-type ProjectVideoProps = { src: string; poster: string; ratio: number; title: string; loop?: boolean };
+type ProjectVideoProps = { src: string; poster: string; ratio: number; title: string; playLabel: string; loop?: boolean };
 
 /** The whole video, with sound. Nothing is fetched until Play is pressed. */
-export function ProjectVideo({ src, poster, ratio, title, loop = false }: ProjectVideoProps) {
+export function ProjectVideo({ src, poster, ratio, title, playLabel, loop = false }: ProjectVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
 
@@ -29,7 +29,7 @@ export function ProjectVideo({ src, poster, ratio, title, loop = false }: Projec
       {started ? null : (
         <button
           type="button"
-          aria-label={`Play ${title}`}
+          aria-label={`${playLabel} ${title}`}
           data-cursor="play"
           className="absolute inset-0 grid place-items-center"
           onClick={() => {

@@ -1,20 +1,17 @@
 import { Container } from "@/components/layout/Container";
+import { homeHref, type Lang } from "@/lib/i18n";
 import type { SiteMeta } from "@/lib/types";
+import { uiFor } from "@/lib/ui-text";
 
 type SiteFooterProps = {
   site: SiteMeta;
+  lang: Lang;
 };
 
-const SECTIONS = [
-  { id: "top", label: "Top" },
-  { id: "about", label: "About" },
-  { id: "services", label: "Services" },
-  { id: "work", label: "Work" },
-  { id: "resume", label: "Resume" },
-  { id: "contact", label: "Contact" },
-];
+const SECTIONS = ["top", "about", "services", "work", "resume", "contact"] as const;
 
-export function SiteFooter({ site }: SiteFooterProps) {
+export function SiteFooter({ site, lang }: SiteFooterProps) {
+  const t = uiFor(lang).footer;
   const year = new Date().getFullYear();
 
   return (
@@ -27,24 +24,24 @@ export function SiteFooter({ site }: SiteFooterProps) {
             </p>
             <p className="mt-1 text-sm text-muted">{site.roleLine}</p>
             <p className="mt-4 text-xs text-muted-light">
-              © {year} {site.name}. All rights reserved.
+              © {year} {site.name}. {t.rights}
             </p>
           </div>
 
           <nav
-            aria-label="Footer"
+            aria-label={t.label}
             className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm"
           >
-            {SECTIONS.map(({ id, label }) => (
-              <a key={id} className="text-muted underline-offset-4 hover:underline" href={`/#${id}`}>
-                {label}
+            {SECTIONS.map((id) => (
+              <a key={id} className="text-muted underline-offset-4 hover:underline" href={`${homeHref(lang)}#${id}`}>
+                {t.names[id]}
               </a>
             ))}
             <a
               className="text-muted underline-offset-4 hover:underline"
               href={`mailto:${site.email}`}
             >
-              Email
+              {t.email}
             </a>
             <a
               className="text-muted underline-offset-4 hover:underline"

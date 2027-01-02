@@ -7,9 +7,11 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { emailJsConfig, buildEmailJsTemplateParams, emailJsTemplateFields } from "@/config/email";
 import type { SiteMeta } from "@/lib/types";
+import type { UiText } from "@/lib/ui-text";
 
 type ContactSectionProps = {
   site: SiteMeta;
+  t: UiText["contact"];
 };
 
 function toMailtoHref(args: { to: string; subject: string; body: string }) {
@@ -31,7 +33,7 @@ function emailJsErrorText(err: unknown): string {
   return String(err);
 }
 
-export function ContactSection({ site }: ContactSectionProps) {
+export function ContactSection({ site, t }: ContactSectionProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -45,21 +47,21 @@ export function ContactSection({ site }: ContactSectionProps) {
   }, []);
 
   const mailtoHref = useMemo(() => {
-    const trimmedName = name.trim() || "Anonymous";
-    const trimmedEmail = email.trim() || "Not provided";
+    const trimmedName = name.trim() || t.mail.anonymous;
+    const trimmedEmail = email.trim() || t.mail.noEmail;
     const trimmedMessage = message.trim();
 
     return toMailtoHref({
       to: site.email,
-      subject: `Portfolio inquiry — ${trimmedName}`,
+      subject: `${t.mail.subject} — ${trimmedName}`,
       body: [
-        `Name: ${trimmedName}`,
-        `Email: ${trimmedEmail}`,
+        `${t.name}${t.mail.colon} ${trimmedName}`,
+        `${t.email}${t.mail.colon} ${trimmedEmail}`,
         "",
-        trimmedMessage || "(No message)",
+        trimmedMessage || t.mail.noMessage,
       ].join("\n"),
     });
-  }, [email, message, name, site.email]);
+  }, [email, message, name, site.email, t]);
 
   const scrollToRef = useCallback((el: HTMLElement | null) => {
     el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -105,11 +107,10 @@ export function ContactSection({ site }: ContactSectionProps) {
               data-reveal
               className="text-balance text-3xl font-semibold text-foreground sm:text-4xl"
             >
-              <HoverWeight text="Got footage that needs editing?" />
+              <HoverWeight text={t.title} />
             </h2>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
-              Tell me what the video is for, where it will be posted and when
-              you need it. I’ll reply by email with how I would edit it.
+              {t.intro}
             </p>
 
             <div className="mt-8 flex flex-col gap-2 text-sm text-muted sm:text-base">
@@ -133,7 +134,7 @@ export function ContactSection({ site }: ContactSectionProps) {
               >
                 LinkedIn
               </a>
-              <p>{site.location}, on-site or remote</p>
+              <p>{site.location}, {t.remote}</p>
             </div>
           </div>
 
@@ -151,7 +152,7 @@ export function ContactSection({ site }: ContactSectionProps) {
                 status === "success" ? "" : "hidden",
               ].join(" ")}
             >
-              Message sent. I’ll reply to the email you gave.
+              {t.sent}
             </p>
 
             <div
@@ -164,32 +165,31 @@ export function ContactSection({ site }: ContactSectionProps) {
               ].join(" ")}
             >
               <p>
-                The form couldn’t send your message. Your text is still here:
-                send it by email instead and it reaches me the same way.
+                {t.failed}
               </p>
               <a
                 href={mailtoHref}
                 className="inline-flex w-fit items-center justify-center bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
               >
-                Send it by email
+                {t.sendByEmail}
               </a>
             </div>
 
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">Name</span>
+              <span className="text-sm font-medium text-foreground">{t.name}</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 type="text"
                 name={emailJsTemplateFields.name}
                 autoComplete="name"
-                placeholder="Your name"
+                placeholder={t.namePlaceholder}
                 className="w-full border border-foreground/15 bg-surface px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/25"
               />
             </label>
 
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">Email</span>
+              <span className="text-sm font-medium text-foreground">{t.email}</span>
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -197,14 +197,14 @@ export function ContactSection({ site }: ContactSectionProps) {
                 name={emailJsTemplateFields.email}
                 autoComplete="email"
                 required
-                placeholder="you@example.com"
+                placeholder={t.emailPlaceholder}
                 className="w-full border border-foreground/15 bg-surface px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/25"
               />
             </label>
 
             <label className="flex flex-col gap-2">
               <span className="text-sm font-medium text-foreground">
-                Message
+                {t.message}
               </span>
               <textarea
                 value={message}
@@ -212,7 +212,7 @@ export function ContactSection({ site }: ContactSectionProps) {
                 name={emailJsTemplateFields.message}
                 required
                 rows={6}
-                placeholder="Example: 5 UGC ads for a perfume launch, from raw phone footage, needed in two weeks"
+                placeholder={t.messagePlaceholder}
                 className="w-full resize-none border border-foreground/15 bg-surface px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/25"
               />
             </label>
@@ -247,17 +247,17 @@ export function ContactSection({ site }: ContactSectionProps) {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
-                    Sending…
+                    {t.sending}
                   </span>
                 ) : (
-                  "Send my project"
+                  t.send
                 )}
               </button>
               <a
                 href={mailtoHref}
                 className="text-sm text-muted underline-offset-4 hover:underline"
               >
-                Email me directly
+                {t.direct}
               </a>
             </div>
           </form>

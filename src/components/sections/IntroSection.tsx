@@ -4,10 +4,12 @@ import { Section } from "@/components/layout/Section";
 import { ProfileBadge } from "@/components/ui/ProfileBadge";
 import { ScrubText } from "@/components/ui/ScrubText";
 import type { IntroContent, SiteMeta } from "@/lib/types";
+import type { UiText } from "@/lib/ui-text";
 
 type IntroSectionProps = {
   intro: IntroContent;
   site: SiteMeta;
+  t: UiText["about"];
 };
 
 const labelClass = "text-xs font-medium uppercase tracking-[0.22em] text-muted-light";
@@ -29,7 +31,7 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
   );
 }
 
-export function IntroSection({ intro, site }: IntroSectionProps) {
+export function IntroSection({ intro, site, t }: IntroSectionProps) {
   return (
     <Section id="about" ariaLabelledby="intro-headline" tone="light">
       <Container>
@@ -76,7 +78,7 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
           <div data-reveal style={{ "--delay": "120ms" } as React.CSSProperties} className="flex flex-col">
             <ProfileBadge {...intro.badge} alt={intro.portraitAlt} className="hidden lg:block" />
 
-            <p className={`${labelClass} lg:mt-8`}>Contact</p>
+            <p className={`${labelClass} lg:mt-8`}>{t.contact}</p>
             <a
               href={`mailto:${site.email}`}
               className="mt-3 text-lg font-medium text-foreground underline-offset-4 [overflow-wrap:anywhere] hover:underline sm:text-xl xl:text-2xl"
@@ -88,10 +90,10 @@ export function IntroSection({ intro, site }: IntroSectionProps) {
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13c0-1.7 1-2.5 2.2-2.5S16 11.3 16 13v3" />
               </IconLink>
-              <IconLink href={`tel:${site.phoneHref}`} label={`Call ${site.phoneDisplay}`}>
+              <IconLink href={`tel:${site.phoneHref}`} label={`${t.call} ${site.phoneDisplay}`}>
                 <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z" />
               </IconLink>
-              <IconLink href={`mailto:${site.email}`} label="Email">
+              <IconLink href={`mailto:${site.email}`} label={t.email}>
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path d="m4 7 8 6 8-6" />
               </IconLink>

@@ -3,18 +3,21 @@ import { Fragment, type CSSProperties } from "react";
 import { HeroNav } from "@/components/ui/HeroNav";
 import { HeroTitleReel } from "@/components/ui/HeroTitleReel";
 import { RoleScramble } from "@/components/ui/RoleScramble";
-import { titleClips } from "@/lib/portfolio-content";
-import type { SiteMeta } from "@/lib/types";
+import { pageHref, type Lang } from "@/lib/i18n";
+import { uiFor } from "@/lib/ui-text";
+import type { Clip, SiteMeta } from "@/lib/types";
 import { Container } from "../layout/Container";
 
 type LandingSectionProps = {
   site: SiteMeta;
+  clips: Clip[];
+  lang: Lang;
 };
 
 /** Stagger for the one-time landing sequence. */
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
-export function LandingSection({ site }: LandingSectionProps) {
+export function LandingSection({ site, clips, lang }: LandingSectionProps) {
   return (
     <section
       id="top"
@@ -39,7 +42,7 @@ export function LandingSection({ site }: LandingSectionProps) {
             </p>
           </div>
           <div style={delay(160)} className="intro-rise absolute right-0 top-8 md:top-12">
-            <HeroNav email={site.email} linkedinHref={site.linkedinHref} />
+            <HeroNav email={site.email} linkedinHref={site.linkedinHref} lang={lang} />
           </div>
         </div>
 
@@ -64,7 +67,7 @@ export function LandingSection({ site }: LandingSectionProps) {
                 ))}
               </p>
             </div>
-            <HeroTitleReel id="landing-title" text="Portfolio" clips={titleClips} />
+            <HeroTitleReel id="landing-title" text="Portfolio" clips={clips.map((clip) => ({ ...clip, href: pageHref(lang, clip.slug) }))} seeProject={uiFor(lang).work.seeProject} />
           </div>
         </div>
       </Container>

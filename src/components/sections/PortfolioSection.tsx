@@ -4,17 +4,22 @@ import { Section } from "@/components/layout/Section";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { CaseChoices } from "@/components/ui/CaseChoices";
 import { sectionTitleImageClassName } from "@/lib/section-title-image";
-import { cases } from "@/lib/projects";
+import { workFor } from "@/lib/content";
+import { pageHref, type Lang } from "@/lib/i18n";
+import { uiFor } from "@/lib/ui-text";
 import type { PortfolioSectionContent } from "@/lib/types";
 import type { SiteMeta } from "@/lib/types";
 
 type PortfolioSectionProps = {
   content: PortfolioSectionContent;
   site: SiteMeta;
+  lang: Lang;
 };
 
-export function PortfolioSection({ content, site }: PortfolioSectionProps) {
+export function PortfolioSection({ content, site, lang }: PortfolioSectionProps) {
   const { beforeAfter } = content;
+  const { cases } = workFor(lang);
+  const t = uiFor(lang);
 
   return (
     <Section id="work" ariaLabelledby="work-title" tone="light">
@@ -25,18 +30,18 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
           className="relative m-0 mb-10 p-0 font-[inherit] font-normal leading-none"
         >
           <Image
-            src="/images/project.png"
-            alt="Projects"
-            width={1600}
-            height={320}
+            {...t.work.titleImage}
+            alt={t.work.title}
             sizes="(min-width: 1024px) 50vw, 100vw"
               className={`block ${sectionTitleImageClassName}`}
           />
         </h2>
 
         <CaseChoices
+          countWord={t.work.count}
           items={content.clips.map((clip) => ({
             ...clip,
+            href: pageHref(lang, clip.slug),
             count: cases.find((c) => c.slug === clip.slug)?.includes.length ?? 0,
           }))}
         />
@@ -46,7 +51,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             <h3 className="text-3xl font-semibold text-foreground md:text-4xl">{beforeAfter.title}</h3>
             <p className="max-w-md text-balance text-muted md:text-right">{beforeAfter.text}</p>
           </div>
-          <BeforeAfter src={beforeAfter.src} poster={beforeAfter.poster} title={beforeAfter.title} />
+          <BeforeAfter src={beforeAfter.src} poster={beforeAfter.poster} title={beforeAfter.title} t={t.compare} />
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
@@ -64,7 +69,7 @@ export function PortfolioSection({ content, site }: PortfolioSectionProps) {
             data-magnetic
             className="inline-flex min-w-[min(100%,20rem)] uppercase items-center justify-center border border-foreground bg-foreground px-10 py-4 text-center text-sm font-medium text-white transition-colors duration-300 ease-out hover:bg-white hover:text-foreground focus-visible:bg-white focus-visible:text-foreground"
           >
-            Start a project
+            {t.work.start}
           </a>
         </div>
       </Container>

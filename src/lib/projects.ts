@@ -1251,5 +1251,3 @@ export const cases: Case[] = [
     includes: ["like-a-dream", "spartan", "frosted-bottles", "vanilla-flower"],
   },
 ];
-
-export const caseOf = (slug: string) => cases.find((c) => c.includes.includes(slug))!;

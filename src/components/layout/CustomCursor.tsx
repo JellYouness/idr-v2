@@ -15,20 +15,18 @@ import { useEffect, useRef, useState } from "react";
  * Mouse users only, and never with reduced motion.
  */
 
-const LABELS: Record<string, string> = { play: "Play", view: "View", grab: "Grab" };
-
 const MAGNET_REACH = 16; // px around a button where it starts to lean
 const MAGNET_PULL = 0.16; // share of the mouse's offset from the centre
 const MAGNET_MAX = 8; // px, and never more than 8% of the button's own size
 
 type Magnet = { el: HTMLElement; x: number; y: number; gx: number; gy: number };
 
-export function CustomCursor() {
+export function CustomCursor({ labels }: { labels: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [mode, setMode] = useState("");
-  const [label, setLabel] = useState("");
+  const [word, setWord] = useState(""); // stays while its disc shrinks
   const [down, setDown] = useState(false);
 
   useEffect(() => {
@@ -67,7 +65,7 @@ export function CustomCursor() {
       const next = over ? (over.dataset.cursor ?? "link") : "";
       setMode(next);
       // Kept while the disc closes, so the word doesn't vanish before it
-      if (LABELS[next]) setLabel(LABELS[next]);
+      if (["play", "view", "grab"].includes(next)) setWord(next);
       if (ref.current) ref.current.style.opacity = "1";
 
       // Only the button closest to the mouse leans, so neighbours never
@@ -171,7 +169,7 @@ export function CustomCursor() {
         <circle cx="24" cy="24" r="23" />
         <path d="M20 17L13 24L20 31M28 17L35 24L28 31" />
       </svg>
-      <span className="custom-cursor-disc">{label}</span>
+      <span className="custom-cursor-disc">{labels[word]}</span>
     </div>
   );
 }
