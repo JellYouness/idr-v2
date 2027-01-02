@@ -14,55 +14,46 @@ const SWEEP = 9; // seconds: the line goes over, waits a moment, and comes back
 const VISIBLE = 130; // units from the middle to the top, as in the other drawings
 const DISTANCE = 620;
 
-/** Place, size and slant of each item, and how it drifts */
+/** Place, size and slant of each item, and how it drifts; they never cover each other */
 const ITEMS = [
-  { at: [-34, -50, 0], size: 45, tilt: [0.12, 0.5, 0.2], drift: 7, every: 7, turn: 0.55, offset: 0 }, // heart
-  { at: [-20, 60, -20], size: 43, tilt: [-0.35, -0.5, -0.75], drift: 6, every: 6, turn: 0.45, offset: 2 }, // cursor
-  { at: [31, 9, 20], size: 45, tilt: [0.16, -2.45, 0], drift: 8, every: 8, turn: 0.5, offset: 4 }, // duck
+  { at: [-38, -65, 0], size: 40, tilt: [-0.2, 0.42, 0.14], drift: 4, every: 8, turn: 0.3, offset: 0 }, // heart
+  { at: [-35, 68, 0], size: 42, tilt: [-0.42, -0.34, -0.62], drift: 4, every: 7, turn: 0.26, offset: 2 }, // cursor
+  { at: [37, 11, 0], size: 40, tilt: [0.16, -2.45, 0], drift: 5, every: 9, turn: 0.34, offset: 4 }, // duck
 ] as const;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const glide = (v: number) => v * v * (3 - 2 * v);
 const swing = (t: number, every: number, offset = 0) => Math.sin((t / every) * Math.PI * 2 + offset);
 
-/** Reads the items made in Blender: for each, places, quads, the edges to draw, and how open each point is to the light */
+/** Reads the items: for each, places, directions, faces, the edges to draw, and how open each point is to the light */
 function read(data: ArrayBuffer) {
   const shapes: { solid: THREE.BufferGeometry; edges: THREE.BufferGeometry }[] = [];
   let o = 0;
   while (o < data.byteLength) {
-    const [points, quads, edgeCount] = new Uint32Array(data, o, 3) as unknown as [number, number, number];
+    const [points, faces, lines] = new Uint32Array(data, o, 3) as unknown as [number, number, number];
     o += 12;
-    const place = Float32Array.from(new Int16Array(data, o, points * 3), (v) => (v / 32767) * 2);
+    const place = new THREE.BufferAttribute(Float32Array.from(new Int16Array(data, o, points * 3), (v) => (v / 32767) * 2), 3);
     o += points * 6;
-    const corners = new Uint16Array(data, o, quads * 4);
-    o += quads * 8;
-    const lines = new Uint16Array(data.slice(o, o + edgeCount * 4));
-    o += edgeCount * 4;
-    const open = Float32Array.from(new Uint8Array(data, o, points), (v) => v / 255);
+    const normal = new THREE.BufferAttribute(new Int16Array(data, o, points * 3), 3, true);
+    o += points * 6;
+    const solid = new THREE.BufferGeometry();
+    solid.setIndex(new THREE.BufferAttribute(new Uint16Array(data, o, faces * 3), 1));
+    o += faces * 6;
+    const edges = new THREE.BufferGeometry();
+    edges.setIndex(new THREE.BufferAttribute(new Uint16Array(data, o, lines * 2), 1));
+    o += lines * 4;
+    solid.setAttribute("position", place);
+    solid.setAttribute("normal", normal);
+    solid.setAttribute("open", new THREE.BufferAttribute(new Uint8Array(data, o, points), 1, true));
+    edges.setAttribute("position", place);
     o += points;
     o += (4 - (o % 4)) % 4;
-
-    const faces: number[] = [];
-    for (let q = 0; q < corners.length; q += 4) {
-      const [a, b, c, d] = corners.subarray(q, q + 4) as unknown as [number, number, number, number];
-      faces.push(a, b, c);
-      if (d !== c) faces.push(a, c, d);
-    }
-    const position = new THREE.BufferAttribute(place, 3);
-    const solid = new THREE.BufferGeometry();
-    solid.setAttribute("position", position);
-    solid.setAttribute("open", new THREE.BufferAttribute(open, 1));
-    solid.setIndex(faces);
-    solid.computeVertexNormals();
-    const edges = new THREE.BufferGeometry();
-    edges.setAttribute("position", position);
-    edges.setIndex(new THREE.BufferAttribute(lines, 1));
     shapes.push({ solid, edges });
   }
   return shapes;
 }
 
-/** Matte white with soft, bright rims, as a clean viewport shows it */
+/** Frosted white: softly lit from above, brighter where the surface turns away. Points with no light at all are the eyes */
 const clay = () =>
   new THREE.ShaderMaterial({
     vertexShader: `
@@ -76,11 +67,14 @@ const clay = () =>
       varying vec3 vNormal; varying vec3 vEye; varying float vOpen;
       void main() {
         vec3 n = normalize(vNormal);
-        float key = pow(0.5 + 0.5 * dot(n, normalize(vec3(-0.45, 0.8, 0.45))), 1.6);
-        float fill = max(dot(n, normalize(vec3(0.8, -0.2, 0.4))), 0.0);
-        float rim = pow(1.0 - max(dot(n, normalize(vEye)), 0.0), 2.2);
-        float c = (0.2 + 0.78 * key + 0.1 * fill) * mix(0.35, 1.0, vOpen) + 0.35 * rim * vOpen;
-        gl_FragColor = vec4(vec3(min(c, 0.96)), 1.0);
+        vec3 eye = normalize(vEye);
+        float key = 0.5 + 0.5 * dot(n, normalize(vec3(-0.35, 0.85, 0.4)));
+        float side = pow(max(dot(n, normalize(vec3(0.9, 0.1, 0.25))), 0.0), 2.0);
+        float rim = pow(1.0 - max(dot(n, eye), 0.0), 2.0);
+        float c = (0.4 + 0.56 * key * key + 0.1 * side + 0.3 * rim) * mix(0.3, 1.0, vOpen);
+        if (vOpen < 0.002) c = 0.05 + 0.8 * smoothstep(0.93, 0.97, dot(n, normalize(vec3(-0.35, 0.6, 0.75))));
+        float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) - 0.5; // hides steps between greys
+        gl_FragColor = vec4(vec3(min(c, 0.96) + grain / 255.0), 1.0);
       }`,
   });
 
@@ -186,7 +180,8 @@ export default function ItemsArt() {
     });
 
     const stop = new AbortController();
-    fetch("/models/items.bin", { signal: stop.signal })
+    const load = () =>
+      fetch("/models/items.bin", { signal: stop.signal })
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`items.bin: ${r.status}`))))
       .then((data) => {
         shapes = read(data);
@@ -206,8 +201,20 @@ export default function ItemsArt() {
         if (!stop.signal.aborted) console.error(error);
       });
 
+    // The items are only fetched once the visitor comes near
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        void load();
+      },
+      { rootMargin: "1000px" },
+    );
+    near.observe(box);
+
     return () => {
       stop.abort();
+      near.disconnect();
       size.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
