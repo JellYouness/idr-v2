@@ -6,7 +6,8 @@ import { CaseArt } from "@/components/ui/CaseArt";
 import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
-const ItemsArt = dynamic(() => import("@/components/ui/ItemsArt"), { ssr: false });
+// If the code cannot be fetched, the card stays black and the page lives on
+const ItemsArt = dynamic(() => import("@/components/ui/ItemsArt").catch(() => ({ default: () => null })), { ssr: false });
 
 /** The 3D drawing, whose code and models are only fetched when it is about to scroll into view */
 function LateItemsArt() {

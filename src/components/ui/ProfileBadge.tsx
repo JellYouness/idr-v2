@@ -14,7 +14,13 @@ import { useEffect, useRef, useState } from "react";
 
 const SETTLE_MS = 2500;
 
-const Lanyard = dynamic(() => import("@/components/ui/Lanyard"), { ssr: false });
+/** Stands in when the 3D code cannot be fetched: asks for the flat picture */
+function Missing({ onFail }: { onFail?: () => void }) {
+  useEffect(() => onFail?.(), [onFail]);
+  return null;
+}
+
+const Lanyard = dynamic(() => import("@/components/ui/Lanyard").catch(() => ({ default: Missing })), { ssr: false });
 
 type ProfileBadgeProps = { front: string; back: string; strap: string; alt: string; className?: string };
 
