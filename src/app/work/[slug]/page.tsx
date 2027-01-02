@@ -33,7 +33,7 @@ const upTo = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
 
 /**
  * A project told top to bottom: picture, facts, the full video, then the
- * details. A case is told the same way, with its projects after the facts.
+ * details. A case goes from its title to the facts, then to its projects.
  */
 export default async function ProjectPage({ params }: PageProps) {
   const { slug } = await params;
@@ -81,21 +81,23 @@ export default async function ProjectPage({ params }: PageProps) {
           </h1>
         </div>
 
-        <div className={`mt-6 grid gap-2 md:mt-8 md:gap-4 ${upright ? "grid-cols-3" : ""}`}>
-          {upTo(project.heroes).map((n) => (
-            <Image
-              key={n}
-              src={`${media}-hero-${n}.webp`}
-              alt={n === 1 ? `${project.title}, frame from the video` : ""}
-              width={1280}
-              height={Math.round(1280 / heroRatio)}
-              priority
-              // The clip clicked on the home page grows into this picture
-              className={`w-full object-cover ${n === Math.ceil(project.heroes / 2) ? "project-hero" : ""}`}
-              style={{ aspectRatio: heroRatio }}
-            />
-          ))}
-        </div>
+        {ownCase ? null : (
+          <div className={`mt-6 grid gap-2 md:mt-8 md:gap-4 ${upright ? "grid-cols-3" : ""}`}>
+            {upTo(project.heroes).map((n) => (
+              <Image
+                key={n}
+                src={`${media}-hero-${n}.webp`}
+                alt={n === 1 ? `${project.title}, frame from the video` : ""}
+                width={1280}
+                height={Math.round(1280 / heroRatio)}
+                priority
+                // The clip clicked on the home page grows into this picture
+                className={`w-full object-cover ${n === Math.ceil(project.heroes / 2) ? "project-hero" : ""}`}
+                style={{ aspectRatio: heroRatio }}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="grid gap-12 py-16 md:grid-cols-2 md:gap-10 md:py-24">
           <div data-reveal>
