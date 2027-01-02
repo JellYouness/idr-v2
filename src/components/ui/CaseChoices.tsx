@@ -1,6 +1,6 @@
 "use client";
 
-import { ProjectLoop } from "@/components/ui/ProjectLoop";
+import { CaseArt } from "@/components/ui/CaseArt";
 import { markProjectClip } from "@/lib/open-project";
 import type { Clip } from "@/lib/types";
 
@@ -8,13 +8,13 @@ type CaseChoicesProps = { items: (Clip & { href: string; text: string; count: nu
 
 /**
  * The kinds of work, side by side and all in view. Each picture is a window
- * onto its clip: the one under the mouse opens wider while the others close a
+ * onto its drawing: the one under the mouse opens wider while the others close a
  * little, the way the gap in the hero title does. Stacked on phones.
  */
 export function CaseChoices({ items, countWord }: CaseChoicesProps) {
   return (
     <ul className="case-choices">
-      {items.map(({ slug, href, title, text, count, src, poster }) => (
+      {items.map(({ slug, href, title, text, count }) => (
         <li key={slug}>
           <a
             href={href}
@@ -24,7 +24,7 @@ export function CaseChoices({ items, countWord }: CaseChoicesProps) {
           >
             <span className="case-choice-window">
               <span className="case-choice-clip">
-                <ProjectLoop src={src} poster={poster} />
+                <CaseArt slug={slug} />
               </span>
             </span>
             <h3 className="case-choice-title">

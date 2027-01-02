@@ -630,19 +630,16 @@ body {
   display: block;
   height: 75cqi;
   overflow: hidden;
+  background: #0a0a0a;
 }
 
-/* Always as wide as the widest window, so opening one shows more of the clip
+/* Always as wide as the widest window, so opening one shows more of the drawing
    instead of zooming it */
 .case-choice-clip {
   position: absolute;
   inset: 0 auto 0 50%;
   width: 100cqi;
   transform: translateX(-50%);
-}
-
-.case-choice-clip video {
-  object-position: 50% 8%;
 }
 
 .case-choice-title {
